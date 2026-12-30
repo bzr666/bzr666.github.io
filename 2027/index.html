@@ -1740,6 +1740,32 @@ body.late .jump-btn{ display:inline-flex; animation:soundPulse 2.6s ease-in-out 
   .film-por-cap{ top:calc(45% + 26.5vw + 20px); font-size:clamp(14px, 2vw, 19px); }
 }
 
+/* ---------- 候场厅 · 立即预览（不等 23:55 也能看） ---------- */
+.wait-preview{ margin-top:14px; padding-top:14px; border-top:1px solid rgba(255,214,140,.16); }
+.wait-pv-btn{
+  display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-family:inherit; font-weight:700;
+  font-size:clamp(12px, 1.05vw, 13.5px); letter-spacing:.08em; color:#1a1206; padding:9px 20px; border-radius:999px; border:0;
+  background:linear-gradient(135deg, #ffe6a8, #ffb24d); box-shadow:0 8px 26px rgba(255,170,70,.35);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.wait-pv-btn:hover{ transform:translateY(-1px); box-shadow:0 12px 32px rgba(255,170,70,.48); }
+.wait-pv-row{ display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.wait-pv-row button{
+  cursor:pointer; font-family:inherit; font-size:clamp(10px, .9vw, 11.5px); letter-spacing:.04em; color:#ffe8ba; white-space:nowrap;
+  padding:5px 10px; border-radius:999px; background:rgba(10,11,28,.55); border:1px solid rgba(255,214,140,.26);
+  transition:background .2s ease, border-color .2s ease, color .2s ease;
+}
+.wait-pv-row button:hover{ background:rgba(255,214,140,.18); border-color:rgba(255,214,140,.6); color:#fff6e6; }
+.wait-pv-note{ margin-top:8px; font-size:10.5px; letter-spacing:.04em; color:rgba(255,236,208,.56); line-height:1.5; }
+@media (max-width: 760px){
+  .wait-preview{ margin-top:10px; padding-top:10px; }
+  .wait-pv-btn{ width:100%; justify-content:center; padding:9px 14px; font-size:12.5px; }
+  .wait-pv-row{ flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin-left:-2px; margin-right:-2px; padding:0 2px 2px; }
+  .wait-pv-row::-webkit-scrollbar{ display:none; }
+  .wait-pv-row button{ flex:0 0 auto; }
+  .wait-pv-note{ display:none; }
+}
+
 </style>
 </head>
 <body>
@@ -1823,6 +1849,22 @@ body.late .jump-btn{ display:inline-flex; animation:soundPulse 2.6s ease-in-out 
         </ol>
         <p class="wait-hint" id="waitHint">候场时可以在狼堡里随便逛逛 · 点画面任意处放一朵烟花 ✦</p>
         <button class="wt-chip wait-snd" id="waitSndBtn" type="button">♪ 开启狼堡原声</button>
+        <div class="wait-preview">
+          <button class="wait-pv-btn" id="waitPvBtn" type="button">▶ 现在就看 · 立即开演</button>
+          <div class="wait-pv-row" id="waitPvRow">
+            <button type="button" data-pv="0">从头</button>
+            <button type="button" data-pv="29">小新大电视</button>
+            <button type="button" data-pv="65">羊村贺岁</button>
+            <button type="button" data-pv="117">谁和谁</button>
+            <button type="button" data-pv="166">狼堡夜游</button>
+            <button type="button" data-pv="242">钟楼倒数</button>
+            <button type="button" data-pv="300.2">零点庆典</button>
+            <button type="button" data-pv="376">4K 大电影</button>
+            <button type="button" data-pv="660">致 2027 的信</button>
+            <button type="button" data-pv="725">尾声</button>
+          </div>
+          <div class="wait-pv-note">预览只是立刻从所选段落开始播一遍，不会影响 23:55 的准点直播</div>
+        </div>
       </div>
     </section>
 
@@ -3273,7 +3315,7 @@ void main(){
   /* ============================================================
      状态 / 时间模型（live 对齐真实零点；?t= 与重播进入 free）
      ============================================================ */
-  const liveAllowed = !params.has('t');
+  const liveAllowed = !params.has('t') && !params.has('preview');
   let mode = liveAllowed ? 'live' : 'free';
   let lateMode = false;
   let realT = 0;
@@ -3303,7 +3345,8 @@ void main(){
 
   function initTime() {
     if (mode === 'free') {
-      const tp = params.get('t');
+      const pv = params.get('preview');
+      const tp = params.has('t') ? params.get('t') : (pv && pv !== '1' && !isNaN(parseFloat(pv)) ? pv : '0');
       playT0 = clamp(parseFloat(tp || '0') || 0, 0, TOTAL);
       playWall = performance.now();
     } else {
@@ -3490,18 +3533,19 @@ void main(){
       setSndChips();
     }
   });
-  let wolfLoadStarted = false;
+  let wolfLoadStarted = false, wolfLoadAt = 0;
   function updateWolf(t, now) {
     if (wolf.lite) return;
     // 懒加载：候场立即加载；正片在狼堡入场前 46s 开始加载（约 2 分半处），避免和开幕/视频抢资源
     if (!wolfLoadStarted && wolfFrameEl && (t < 0 || (t >= T.WOLF0 - 46 && t < T.MID0 + 2))) {
-      wolfLoadStarted = true;
+      wolfLoadStarted = true; wolfLoadAt = now;
       const wsrc = wolfFrameEl.getAttribute('data-src');
       if (wsrc) wolfFrameEl.src = wsrc;
     }
     if (!wolf.ready && now - wolf.pingAt > 600) { wolf.pingAt = now; wSend('ping'); }
     if (!wolf.ready) {
-      if (!wolf.fallback && t >= T.WOLF_BRIDGE_END - 0.4 && t < T.CD0) wolf.fallback = true;
+      // 兜底：只有真的等了 30 秒还没起来才退静帧，避免"预览直接跳狼堡"时被误判
+      if (!wolf.fallback && wolfLoadStarted && now - wolfLoadAt > 30000 && t >= T.WOLF_BRIDGE_END - 0.4 && t < T.CD0) wolf.fallback = true;
       return;
     }
     wolfSyncCd(t);
@@ -4036,6 +4080,18 @@ void main(){
 
   // 声音开关（狼堡叠加层里的三个按钮）
   [$('#waitSndBtn'), $('#wolfSndBtn'), $('#wolfSndBtn2')].forEach(b => { if (b) b.addEventListener('click', e => { e.stopPropagation(); audio.toggle(); }); });
+  // 候场厅：立即预览（不等 23:55，从所选段落直接开演；点一下顺便解锁声音）
+  const waitPvBtn = $('#waitPvBtn');
+  if (waitPvBtn) waitPvBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!audio.isEnabled() && !audio.isUserOff()) { try { audio.enable(); } catch (err) {} }
+    startFree(0);
+  });
+  $$('#waitPvRow [data-pv]').forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!audio.isEnabled() && !audio.isUserOff()) { try { audio.enable(); } catch (err) {} }
+    startFree(parseFloat(b.getAttribute('data-pv')) || 0);
+  }));
   // 狼堡夜游：下一处
   const wtNextBtn = $('#wtNextBtn');
   if (wtNextBtn) wtNextBtn.addEventListener('click', e => {
