@@ -1002,10 +1002,216 @@ body.cine #letterbox{ opacity:1; }
   .letter-wish{ font-size:11.5px; }
   .wish-card{ padding:24px 18px 18px; }
 }
+
+/* ============================================================
+   v3 · 动画大电影 / 原声 BGM / 许愿仪式 / 实拍烟花 hero 层
+   ============================================================ */
+#bgm{ display:none; }
+.bg-img{ transition: transform .9s cubic-bezier(.22,.8,.26,1), filter 1.2s ease, opacity .9s ease; }
+
+/* ---------- 实拍烟花 hero 层：全屏不透明黑色影院，不再叠在插画上 ---------- */
+.plate.hero{ mix-blend-mode:normal; filter:saturate(1.08) contrast(1.06) brightness(1.0); }
+.plate.hero.show{ opacity:var(--op, .96); }
+#plates::after{
+  content:""; position:absolute; inset:0; pointer-events:none; opacity:0;
+  transition:opacity 1s ease;
+  background:
+    radial-gradient(ellipse 78% 66% at 50% 46%, rgba(2,3,10,0) 34%, rgba(2,3,10,.34) 76%, rgba(2,3,10,.68) 100%),
+    linear-gradient(to bottom, rgba(2,3,10,.44) 0%, rgba(2,3,10,0) 18%, rgba(2,3,10,0) 64%, rgba(2,3,10,.52) 100%);
+}
+body.plate-hero #plates::after{ opacity:1; }
+body.plate-hero .bg-img{ opacity:.05; }
+
+/* ---------- 开场声音提示 ---------- */
+.open-sound{
+  margin:1.3vmin 0 0; font-weight:400; font-size:clamp(11px,1.25vmin,13.5px);
+  letter-spacing:.16em; color:rgba(255,225,170,.8);
+}
+
+/* ---------- 蜡笔小新 · 大电视（原声放送） ---------- */
+.shin-stage{ gap:clamp(18px,3vw,54px); padding:9vh 4vw 4.5vh; }
+.film-frame{ width:min(47vw, 760px); padding:12px 12px 0; border-radius:18px; }
+.film-top{ font-size:clamp(10.5px,1vw,13px); padding:3px 8px 10px; }
+.film-video{ border-radius:9px; }
+.film-cap{ padding:11px 6px 14px; font-size:clamp(13px,1.45vw,19px); letter-spacing:.14em; }
+.shin-copy{ width:min(30vw, 430px); }
+.shin-peek{ display:none; }
+
+/* ---------- 动画贺岁大电影（全景 4K 放映） ---------- */
+body.film-mode #stage{ background:#010208; }
+body.film-mode .bg-img,
+body.film-mode .bg-vignette,
+body.film-mode #plates,
+body.film-mode #gl,
+body.film-mode #heartsLayer{ opacity:0 !important; visibility:hidden; }
+#hud{ transition:opacity .6s ease; }
+body.film-mode #hud{ opacity:0; pointer-events:none; }
+body.film-mode #hud > *{ pointer-events:none; }
+#scene-film{ background:#010208; }
+#scene-film.active{ pointer-events:auto; }
+.film-cine{ position:absolute; inset:0; background:#010208; overflow:hidden; }
+#vFilm{ width:100%; height:100%; display:block; object-fit:contain; background:#010208; cursor:pointer; }
+#vFilm::backdrop{ background:#000; }
+.film-cine-bar{
+  position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; padding:26px clamp(14px, 2.6vw, 36px) calc(16px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top, rgba(1,2,8,.78) 0%, rgba(1,2,8,.36) 55%, rgba(1,2,8,0) 100%);
+  pointer-events:none;
+}
+.film-cine-tag{
+  font-family:var(--serif); font-weight:600; font-size:clamp(11px,1.15vw,14px);
+  letter-spacing:.18em; color:#ffe6b0; text-shadow:0 2px 10px rgba(0,0,0,.85); white-space:nowrap;
+}
+.film-cine-tag i{ font-style:normal; color:#ff6b6b; margin-right:7px; animation:recBlink 1.6s ease-in-out infinite; }
+@keyframes recBlink{ 0%,100%{opacity:1;} 50%{opacity:.35;} }
+.film-cine-tools{ display:flex; align-items:center; gap:10px; pointer-events:auto; }
+.film-cine-tip{
+  font-size:11.5px; letter-spacing:.08em; color:rgba(255,240,214,.9);
+  padding:7px 14px; border-radius:999px; white-space:nowrap;
+  background:rgba(8,10,28,.58); border:1px solid rgba(255,216,140,.36);
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  animation:soundPulse 2.6s ease-in-out infinite;
+}
+.film-cine-tip.hide{ display:none; }
+#filmFsBtn{
+  cursor:pointer; font-size:12px; letter-spacing:.12em; padding:8px 16px; border-radius:999px;
+  border:1px solid rgba(255,216,140,.5); background:rgba(10,12,32,.58); color:#ffe8ba;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); transition:background .25s, border-color .25s;
+  white-space:nowrap;
+}
+#filmFsBtn:hover{ background:rgba(255,210,130,.2); border-color:rgba(255,230,180,.9); }
+.film-cine-end{
+  position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  background:#010208; opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity 1.3s ease, visibility 0s linear 1.3s;
+}
+.film-cine-end.show{ opacity:1; visibility:visible; transition:opacity 1.3s ease, visibility 0s; }
+.film-cine-end span{
+  font-family:var(--serif); font-weight:900; letter-spacing:.32em; padding-left:.32em;
+  font-size:clamp(24px,4.4vw,58px); color:#ffe9bd;
+  text-shadow:0 0 44px rgba(255,180,90,.45), 0 4px 16px rgba(0,0,0,.6);
+}
+
+/* ---------- 许愿按钮点亮态 ---------- */
+.wish-btn.lit{
+  color:#ffe9b8; border-color:rgba(255,216,140,.74); background:rgba(30,22,52,.6);
+  box-shadow:0 0 22px rgba(255,190,90,.28); animation:none !important;
+}
+
+/* ---------- 信尾 · 星愿卡 ---------- */
+.letter{ transform:translateY(1.6vh); }
+.letter-wish{
+  margin:2.1vmin auto 0; width:min(100%, 660px); padding:13px 24px 15px; border-radius:15px;
+  text-shadow:none; position:relative;
+  background:linear-gradient(160deg, rgba(28,22,64,.66), rgba(10,12,34,.62));
+  border:1px solid rgba(255,214,140,.42);
+  box-shadow:0 12px 38px rgba(0,0,0,.4), 0 0 40px rgba(255,180,90,.1), inset 0 1px 0 rgba(255,255,255,.09);
+  backdrop-filter:blur(9px); -webkit-backdrop-filter:blur(9px);
+}
+.letter-wish .wl-head{
+  font-family:var(--num); font-weight:600; font-size:clamp(11px,1.12vw,13.5px);
+  letter-spacing:.24em; padding-left:.24em; color:#ffd98e;
+}
+.letter-wish .wl-text{
+  margin-top:7px; font-family:var(--serif); font-weight:700;
+  font-size:clamp(15.5px,1.75vw,21px); line-height:1.72; letter-spacing:.06em;
+  color:#fff6e2; word-break:break-word; min-height:1.4em;
+}
+.letter-wish .wl-text .caret{
+  display:inline-block; width:2px; height:1.05em; margin-left:3px; vertical-align:-2px;
+  background:#ffd98e; animation:caretBlink .8s steps(2) infinite;
+}
+@keyframes caretBlink{ 0%,100%{opacity:1;} 50%{opacity:0;} }
+.letter-wish.is-default .wl-head{ color:rgba(255,217,142,.82); }
+
+/* ---------- 尾声 · 星辉卷轴 ---------- */
+.outro-inner{ transform:translateY(-1.4vh); transition:opacity .9s ease; }
+.outro-wish{
+  margin:2vmin auto 0; width:min(88vw, 760px); padding:13px 28px 15px; border-radius:16px;
+  text-shadow:none; position:relative;
+  background:linear-gradient(160deg, rgba(30,22,66,.68), rgba(10,11,32,.66));
+  border:1px solid rgba(255,214,140,.48);
+  box-shadow:0 16px 46px rgba(0,0,0,.45), 0 0 46px rgba(255,180,90,.14), inset 0 1px 0 rgba(255,255,255,.11);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.outro-wish .ow-head{
+  font-family:var(--num); font-weight:700; font-size:clamp(12px,1.25vw,15px);
+  letter-spacing:.3em; padding-left:.3em; color:#ffd98e;
+}
+.outro-wish .ow-text{
+  margin-top:7px; font-family:var(--serif); font-weight:900;
+  font-size:clamp(18px,2.35vw,30px); line-height:1.5; letter-spacing:.07em;
+  color:#fff4dc; word-break:break-word;
+  text-shadow:0 0 26px rgba(255,190,90,.34), 0 3px 12px rgba(0,0,0,.55);
+}
+.outro-wish .ow-text::before, .outro-wish .ow-text::after{
+  content:"✦"; color:#ffcf7a; font-size:.5em; vertical-align:.34em; margin:0 .55em; opacity:.82;
+}
+.outro-wish.is-default .ow-head{ color:rgba(255,217,142,.84); }
+.outro-inner .outro-note{ margin-bottom:1.5vmin; }
+#replayBtn{ margin-top:2.6vmin; }
+body.wish-fw .outro-inner{ opacity:.06; }
+body.wish-fw #replayBtn{ pointer-events:none; }
+
+/* ---------- 许愿弹窗 / 多行 toast ---------- */
+#wishInput{ max-width:100%; }
+.wish-count{ margin-top:7px; font-size:11px; letter-spacing:.1em; color:rgba(255,238,216,.45); text-align:right; }
+#wishToast{
+  white-space:normal; max-width:min(86vw, 600px); width:max-content; border-radius:18px;
+  padding:12px 24px; line-height:1.65; text-align:center; font-size:clamp(12.5px,1.35vw,15px);
+  word-break:break-word; letter-spacing:.05em;
+}
+
+/* ---------- v3 竖屏 / 手机 ---------- */
+@media (max-aspect-ratio: 1/1), (max-width: 760px){
+  .open-sound{ font-size:10.5px; letter-spacing:.08em; padding:0 16px; line-height:1.7; }
+
+  .shin-stage{ padding:10vh 4vw 5vh; gap:1.6vh; }
+  .film-frame{ width:min(90vw, 540px); padding:8px 8px 0; }
+  .film-cap{ padding:9px 4px 11px; font-size:clamp(12px,3.5vw,15px); letter-spacing:.06em; }
+  .shin-copy{ width:92vw; }
+  .shin-copy .char-name{ font-size:clamp(30px, 8.8vw, 42px); margin-top:6px; }
+  .shin-copy .char-sub{ margin-top:5px; font-size:11px; }
+  .shin-copy .char-quote{ margin:8px 0 5px; font-size:clamp(14px,3.9vw,18px); line-height:1.45; }
+  .shin-copy .char-msg{ font-size:clamp(11.5px,3.2vw,14px); line-height:1.68; }
+  .shin-copy .char-sign{ margin-top:5px; font-size:11.5px; }
+
+  .film-cine-tag{ font-size:10px; letter-spacing:.08em; }
+  .film-cine-bar{ flex-direction:column; align-items:stretch; gap:8px; padding:20px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .film-cine-tools{ justify-content:space-between; }
+  .film-cine-tip{ font-size:10px; padding:5px 10px; }
+  #filmFsBtn{ font-size:11px; padding:6px 12px; }
+  .film-cine-end span{ letter-spacing:.2em; padding-left:.2em; }
+
+  .letter{ transform:translateY(1.2vh); width:92vw; }
+  .letter p{ font-size:13.5px; line-height:1.82; padding:2px 0; }
+  .letter-title{ margin:.9vmin 0 .8vmin; }
+  .letter-divider{ margin-bottom:.6vmin; }
+  .letter-sign{ margin-top:1.3vmin; }
+  .letter-wish{ margin-top:1.5vmin; padding:10px 14px 12px; border-radius:12px; width:100%; }
+  .letter-wish .wl-head{ font-size:10px; letter-spacing:.14em; padding-left:.14em; }
+  .letter-wish .wl-text{ margin-top:5px; font-size:clamp(13px,3.6vw,16px); line-height:1.65; letter-spacing:.03em; }
+
+  .outro-inner{ transform:translateY(-1vh); padding:0 12px; }
+  .outro-title{ margin:1.2vmin 0 1vmin; font-size:clamp(25px,7.4vw,40px); }
+  .outro-sub{ font-size:clamp(15px,4.4vw,20px); }
+  .outro-note{ margin:.9vmin 0 1.4vmin; font-size:11.5px; }
+  .outro-names{ font-size:14px; }
+  .outro-wish{ margin-top:1.4vmin; width:100%; padding:10px 16px 12px; border-radius:13px; }
+  .outro-wish .ow-head{ font-size:10.5px; letter-spacing:.18em; padding-left:.18em; }
+  .outro-wish .ow-text{ margin-top:5px; font-size:clamp(16px,4.6vw,21px); line-height:1.45; letter-spacing:.04em; }
+  #replayBtn{ margin-top:2.2vmin; padding:10px 22px; font-size:12.5px; }
+  .outro-foot{ margin-top:1.6vmin; font-size:10px; letter-spacing:.08em; }
+  #wishToast{ max-width:90vw; padding:10px 16px; }
+}
+
 </style>
 </head>
 <body>
 <div id="stage">
+  <!-- ===== 动画 BGM（来自用户提供的动画视频原声，不改动音频本体） ===== -->
+  <audio id="bgm" src="assets_v2/audio/bgm_anime.m4a" loop preload="auto"></audio>
+
   <!-- ===== 背景（4K） ===== -->
   <img class="bg-img bg-desktop" src="assets_v2/img/bg-desktop-4k.webp" alt="">
   <img class="bg-img bg-mobile" src="assets_v2/img/bg-mobile-4k.webp" alt="">
@@ -1040,13 +1246,13 @@ body.cine #letterbox{ opacity:1; }
       <button class="sound-btn wish-btn" id="wishBtn" type="button" aria-label="许个愿">
         <span style="font-size:14px; line-height:1;">✦</span><span id="wishTxt">许个愿</span>
       </button>
-      <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="开启音效">
+      <button class="sound-btn" id="soundBtn" type="button" aria-pressed="false" aria-label="开启声音">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 9.5v5h3.5l4.8 3.8V5.7L7.5 9.5H4z"/>
           <path class="wave" d="M15.6 9.2a4 4 0 010 5.6"/>
           <path class="wave" d="M18 6.8a7.4 7.4 0 010 10.4"/>
         </svg>
-        <span id="soundTxt">开启音效</span>
+        <span id="soundTxt">开启声音</span>
       </button>
     </div>
   </header>
@@ -1065,6 +1271,7 @@ body.cine #letterbox{ opacity:1; }
         <h1 class="open-title anim" style="--delay:1.15s">跨年之夜</h1>
         <div class="open-names anim" style="--delay:1.5s">卞子睿 <span class="heart">❤</span> 陈盈盈</div>
         <p class="open-sub anim" style="--delay:1.85s">今晚的每一朵烟花，都是写给你的新年祝福</p>
+        <p class="open-sound anim" style="--delay:2.15s">♪ 轻触屏幕任意处，开启原声与动画 BGM</p>
       </div>
     </section>
 
@@ -1072,7 +1279,7 @@ body.cine #letterbox{ opacity:1; }
     <section class="scene char-scene" id="scene-shin" style="--accent:#ffb04d">
       <div class="shin-stage">
         <div class="film-frame" style="--artD:.18s">
-          <div class="film-top"><span>● REC</span><span>小新贺岁小剧场 · 4:3 经典版</span></div>
+          <div class="film-top"><span>● REC · 原声</span><span>小新贺岁小剧场 · 4:3 经典版</span></div>
           <div class="film-video">
             <video id="vXiaoxin" muted playsinline preload="auto" poster="assets_v2/posters/xiaoxin.jpg" src="assets_v2/video/xiaoxin_reel.mp4"></video>
           </div>
@@ -1275,6 +1482,21 @@ body.cine #letterbox{ opacity:1; }
       </div>
     </section>
 
+    <!-- ===== Act 6.5 · 2027 动画贺岁大电影（全景放映） ===== -->
+    <section class="scene" id="scene-film">
+      <div class="film-cine">
+        <video id="vFilm" muted playsinline preload="auto" poster="assets_v2/posters/film.jpg" src="assets_v2/video/anime_film_4k.mp4"></video>
+        <div class="film-cine-bar">
+          <div class="film-cine-tag"><i>●</i> 2027 贺岁动画大电影 · 全景放映</div>
+          <div class="film-cine-tools">
+            <span class="film-cine-tip" id="filmSoundTip">轻触屏幕任意处，开启原声</span>
+            <button id="filmFsBtn" type="button" aria-label="全屏观看">⛶ 全屏观看</button>
+          </div>
+        </div>
+        <div class="film-cine-end" id="filmEndCard"><span>2027 · 新年快乐</span></div>
+      </div>
+    </section>
+
     <!-- ===== Act 7 · 致 2027 的信 ===== -->
     <section class="scene" id="scene-letter">
       <div class="letter">
@@ -1288,7 +1510,10 @@ body.cine #letterbox{ opacity:1; }
         <p class="strong anim" style="--delay:5.2s">一起看很多很多场烟花，</p>
         <p class="strong anim" style="--delay:6.0s">一起过很多很多个新年。</p>
         <div class="letter-sign anim" style="--delay:7.4s">—— 子睿 写给 盈盈 <span class="heart">❤</span></div>
-        <div class="letter-wish anim" id="letterWish" style="--delay:8.2s"></div>
+        <div class="letter-wish anim" id="letterWish" style="--delay:8.3s">
+          <div class="wl-head" id="letterWishHead">✦ 子睿 &amp; 盈盈 的 2027 愿望 ✦</div>
+          <div class="wl-text" id="letterWishText"></div>
+        </div>
       </div>
     </section>
 
@@ -1300,11 +1525,15 @@ body.cine #letterbox{ opacity:1; }
         <p class="outro-sub anim" style="--delay:1s">愿年年有今日，岁岁有今朝。</p>
         <p class="outro-note anim" style="--delay:1.35s">愿今晚的烟花，照亮我们往后的每一年。</p>
         <div class="outro-names anim" style="--delay:1.7s">卞子睿 <span class="heart"><i>❤</i></span> 陈盈盈 <em>·</em> 一起跨年</div>
+        <div class="outro-wish anim" id="outroWish" style="--delay:1.95s">
+          <div class="ow-head" id="outroWishHead">✦ 致 2027 的愿望 ✦</div>
+          <div class="ow-text" id="outroWishText">愿所念皆如愿，所行皆坦途</div>
+        </div>
         <button id="replayBtn" type="button">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
           再看一次这场烟花
         </button>
-        <div class="outro-foot anim" style="--delay:2.1s">5 分钟倒数 · 4 分 30 秒烟花庆典 · 全程 9 分 30 秒</div>
+        <div class="outro-foot anim" style="--delay:2.2s">5 分钟倒数 · 4 分 43 秒动画大电影 · 全程 14 分 13 秒</div>
       </div>
     </section>
 
@@ -1315,12 +1544,13 @@ body.cine #letterbox{ opacity:1; }
     <div class="wish-card" role="dialog" aria-modal="true" aria-label="许个愿">
       <div class="wish-kicker">MAKE A WISH · 2027</div>
       <h3>把 2027 的愿望，交给今晚的星空</h3>
-      <input id="wishInput" type="text" maxlength="40" autocomplete="off" placeholder="例如：2027，一起去看更多场烟花">
+      <input id="wishInput" type="text" maxlength="80" autocomplete="off" placeholder="例如：2027，一起去看更多场烟花">
+      <div class="wish-count" id="wishCount">0 / 80</div>
       <div class="wish-actions">
         <button id="wishCancel" type="button">先等等</button>
         <button id="wishSubmit" type="button">交给星空 ✦</button>
       </div>
-      <p class="wish-hint">愿望只保存在这台设备上，会在「致 2027 的信」里悄悄出现。</p>
+      <p class="wish-hint">仅保存在本机 · 写进信尾星愿卡 · 尾声放上夜空</p>
     </div>
   </div>
   <div id="wishToast" role="status"></div>
@@ -1341,7 +1571,16 @@ body.cine #letterbox{ opacity:1; }
   const params = new URLSearchParams(location.search);
   const isPortrait = () => innerWidth / Math.max(1, innerHeight) < 0.95;
 
-  const PRE = 300, POST = 270, TOTAL = 570;
+  const PRE = 300;
+  const FILM_T0 = 420;                 // 动画贺岁大电影入场
+  const FILM_DUR = 283.0;              // 4 分 43 秒（4K 全景）
+  const FILM_T1 = FILM_T0 + FILM_DUR;  // 703
+  const LETTER_T0 = FILM_T1;           // 703
+  const OUTRO_T0 = LETTER_T0 + 70;     // 773
+  const TOTAL = OUTRO_T0 + 80;         // 853（14 分 13 秒）
+  const XIAOXIN_DUR = 11.25;           // 小新原声片段时长
+  const WISH_FW_T = 790.0;             // 尾声 · 愿望烟花升空
+  const WISH_FW_HOLD = 2.9;
 
   /* ============================================================
      音效引擎（Web Audio，全部实时合成，无外部音频文件）
@@ -1349,7 +1588,7 @@ body.cine #letterbox{ opacity:1; }
   const audio = (() => {
     let ac = null, master = null, noiseBuf = null;
     let enabled = false, userOff = false;
-    let nextNote = 0, stepI = 0;
+    let bgmEl = null, bedWant = false, bedVol = 0.5;
 
     function init() {
       if (ac) return true;
@@ -1372,13 +1611,14 @@ body.cine #letterbox{ opacity:1; }
       enabled = true; userOff = false;
       master.gain.cancelScheduledValues(ac.currentTime);
       master.gain.setTargetAtTime(0.85, ac.currentTime, 0.08);
-      nextNote = ac.currentTime + 0.12;
       updateBtn();
+      syncBed();
     }
     function disable() {
       enabled = false; userOff = true;
       if (ac) master.gain.setTargetAtTime(0.0, ac.currentTime, 0.05);
       updateBtn();
+      syncBed();
     }
     function toggle() { enabled ? disable() : enable(); }
     function updateBtn() {
@@ -1386,7 +1626,7 @@ body.cine #letterbox{ opacity:1; }
       btn.classList.toggle('on', enabled);
       btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
       const txt = $('#soundTxt');
-      if (txt) txt.textContent = enabled ? '音效已开启' : '开启音效';
+      if (txt) txt.textContent = enabled ? '声音已开启' : '开启声音';
     }
     function ready() { return enabled && ac && ac.state === 'running'; }
     function makePan(pan) {
@@ -1494,56 +1734,26 @@ body.cine #letterbox{ opacity:1; }
       const t = ac.currentTime + 0.02;
       for (let i = 0; i < 7; i++) bell(rand(1200, 2400), t + i * 0.055, 0.55, 0.022);
     }
-    const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-    const CHORDS = [
-      [60, 64, 67, 71],
-      [57, 60, 64, 67],
-      [53, 57, 60, 64],
-      [55, 59, 62, 67]
-    ];
-    function scheduleStep(i, t, timeNow) {
-      const post = timeNow >= PRE;
-      const bar = Math.floor(i / 8) % 4;
-      const beat = i % 8;
-      const chord = CHORDS[bar];
-      let stepDur = post ? 0.36 : 0.46;
-      if (timeNow >= 240 && timeNow < 288) stepDur = 0.46 - (timeNow - 240) / 48 * 0.05;
-      if (timeNow >= 288 && timeNow < 300) stepDur = 0.40;
-      if (beat === 0) {
-        const dur = 8 * stepDur;
-        chord.forEach(m => {
-          const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
-          o.type = 'triangle';
-          o.frequency.value = mtof(m - 12 + (post ? 12 : 0));
-          f.type = 'lowpass'; f.frequency.value = post ? 950 : 640;
-          g.gain.setValueAtTime(0.0001, t);
-          g.gain.linearRampToValueAtTime(post ? 0.02 : 0.026, t + 1.2);
-          g.gain.linearRampToValueAtTime(0.0001, t + dur + 1.5);
-          o.connect(f); f.connect(g); g.connect(master);
-          o.start(t); o.stop(t + dur + 1.6);
-        });
-      }
-      const pattern = post ? [1, 1, 0, 1, 1, 0, 1, 1] : [1, 0, 0, 1, 0, 1, 0, 0];
-      if (pattern[beat]) {
-        const note = chord[(beat + bar) % chord.length] + 24 + (Math.random() < 0.28 ? 12 : 0);
-        bell(mtof(note), t, post ? 1.0 : 1.4, post ? 0.042 : 0.03);
-      }
-      if (timeNow >= 288 && timeNow < 300 && (beat === 0 || beat === 4)) {
-        tone(t, 55, 0.18, 0.11, 'sine', 42);
-      }
+    /* ---- 动画 BGM 床：音频取自用户提供的动画视频原声（不改动音频本体，只控音量/停启） ---- */
+    function syncBed() {
+      if (!bgmEl) bgmEl = document.getElementById('bgm');
+      if (!bgmEl) return;
+      bgmEl.volume = clamp(bedVol, 0, 1);
+      const on = enabled && bedWant;
+      if (on) {
+        if (bgmEl.paused) { const p = bgmEl.play(); if (p && p.catch) p.catch(() => {}); }
+      } else if (!bgmEl.paused) { try { bgmEl.pause(); } catch (e) {} }
     }
-    function music(timeNow) {
-      if (!ready()) return;
-      const now = ac.currentTime;
-      if (nextNote < now - 0.2) nextNote = now + 0.06;
-      let guard = 0;
-      let sd = timeNow >= PRE ? 0.36 : 0.46;
-      if (timeNow >= 240 && timeNow < 288) sd = 0.46 - (timeNow - 240) / 48 * 0.05;
-      else if (timeNow >= 288 && timeNow < 300) sd = 0.40;
-      while (nextNote < now + 0.35 && guard++ < 8) {
-        scheduleStep(stepI, nextNote, timeNow);
-        nextNote += sd; stepI++;
+    function bed(want, vol) {
+      if (vol != null && vol !== bedVol) {
+        bedVol = vol;
+        if (!bgmEl) bgmEl = document.getElementById('bgm');
+        if (bgmEl) bgmEl.volume = clamp(bedVol, 0, 1);
       }
+      if (!!want === bedWant) return;
+      bedWant = !!want;
+      if (bedWant && !bgmEl) bgmEl = document.getElementById('bgm');
+      syncBed();
     }
 
     document.addEventListener('pointerdown', e => {
@@ -1559,7 +1769,7 @@ body.cine #letterbox{ opacity:1; }
     }
 
     return {
-      enable, disable, toggle, boom, whistle, tick, finalCount, chordStrike, sparkle, music,
+      enable, disable, toggle, boom, whistle, tick, finalCount, chordStrike, sparkle, bed,
       isEnabled: () => enabled,
       isUserOff: () => userOff
     };
@@ -1953,11 +2163,13 @@ void main(){
       for (let i = 0; i < maxN; i++) out[i] = pts[Math.floor(i * pts.length / maxN)];
       return out;
     }
-    function getTextMask(text, c1, c2) {
-      const key = 't|' + text + '|' + c1 + '|' + c2;
+    function getTextMask(text, c1, c2, fontPxIn) {
+      const fontPx = fontPxIn || 128;
+      const key = 't|' + text + '|' + c1 + '|' + c2 + '|' + fontPx;
       if (maskCache[key]) return maskCache[key];
       try {
-        const fontPx = 128;
+        const dr = Math.max(2, Math.round(4 * fontPx / 128));
+        const dd = Math.max(1, Math.round(3 * fontPx / 128));
         const cvs = document.createElement('canvas');
         const g = cvs.getContext('2d', { willReadFrequently: true });
         const font = '900 ' + fontPx + 'px "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif';
@@ -1985,8 +2197,8 @@ void main(){
         for (let y = 0; y < H; y += step) {
           for (let x = 0; x < W; x += step) {
             if (aAt(x, y) > 90) {
-              const edge = aAt(x - 4, y) < 90 || aAt(x + 4, y) < 90 || aAt(x, y - 4) < 90 || aAt(x, y + 4) < 90 ||
-                aAt(x - 3, y - 3) < 90 || aAt(x + 3, y + 3) < 90 || aAt(x - 3, y + 3) < 90 || aAt(x + 3, y - 3) < 90;
+              const edge = aAt(x - dr, y) < 90 || aAt(x + dr, y) < 90 || aAt(x, y - dr) < 90 || aAt(x, y + dr) < 90 ||
+                aAt(x - dd, y - dd) < 90 || aAt(x + dd, y + dd) < 90 || aAt(x - dd, y + dd) < 90 || aAt(x + dd, y - dd) < 90;
               if (!edge && Math.random() > 0.13) continue;
               const ny = (H / 2 - y) / W;
               const t = clamp((ny + 0.3) / 0.6, 0, 1);
@@ -2075,7 +2287,7 @@ void main(){
       shapes.push({ pts, x: x0, y: y0, age: 0, form: opts.form || 0.52, hold: opts.hold != null ? opts.hold : 2.7, release: opts.release || 1.5, released: false });
     }
     api.launchText = function (text, c1, c2, opts) {
-      const mask = getTextMask(text, c1, c2);
+      const mask = getTextMask(text, c1, c2, opts && opts.fontPx);
       if (mask) launchShape(mask, opts);
     };
     api.launchChar = function (imgId, opts) {
@@ -2484,28 +2696,30 @@ void main(){
   }
   onAt(417.2, () => { shell(0.5, 0.22, 'willow', { palette: 'gold', R: 1.0 }); shell(0.3, 0.26, 'peony', { palette: 'pink', R: 0.9 }); shell(0.7, 0.26, 'peony', { palette: 'cyan', R: 0.9 }); });
 
-  /* ---- 致 2027 的信 420–490 ---- */
-  onAt(421.5, () => { shell(0.5, 0.34, 'heart', { palette: 'pink', R: 1.05 }); });
-  onAt(424.5, () => { shell(0.22, 0.28, 'chrysanthemum', { palette: 'rose', R: 0.9 }); shell(0.78, 0.28, 'chrysanthemum', { palette: 'champagne', R: 0.9 }); });
-  onAt(426.5, () => { fireTextShape('卞子睿', '#ffe4f1', '#ff5fa5', { xn: 0.5, yTop: isPortrait() ? 0.115 : 0.155, wFrac: isPortrait() ? 0.56 : 0.28, hold: 2.5, maxPts: 800 }); });
-  onAt(435.5, () => { fireTextShape('陈盈盈', '#fff0cc', '#ffa63a', { xn: 0.5, yTop: isPortrait() ? 0.115 : 0.155, wFrac: isPortrait() ? 0.56 : 0.28, hold: 2.5, maxPts: 800 }); });
-  onAt(443.5, () => { shell(0.28, 0.28, 'heart', { palette: 'pink', R: 0.95 }); shell(0.72, 0.28, 'heart', { palette: 'rose', R: 0.95 }); });
-  onAt(450.5, () => { nowBurst(0.5, 0.34, 'heart', { palette: 'rose', R: 1.4 }); });
-  onAt(458.0, () => { nowBurst(0.5, 0.3, 'double', { palette: 'pink', palette2: 'champagne', R: 1.08 }); shell(0.2, 0.24, 'willow', { palette: 'gold', R: 0.95 }); shell(0.8, 0.24, 'willow', { palette: 'gold', R: 0.95 }); });
-  onAt(466.0, () => { shell(0.35, 0.28, 'heart', { palette: 'pink', R: 0.85 }); shell(0.65, 0.28, 'heart', { palette: 'peach', R: 0.85 }); });
-  onAt(474.0, () => { shell(0.5, 0.24, 'willow', { palette: 'champagne', R: 1.05 }); shell(0.28, 0.26, 'chrysanthemum', { palette: 'rose', R: 0.9 }); shell(0.72, 0.26, 'chrysanthemum', { palette: 'gold', R: 0.9 }); });
-  onAt(482.0, () => { nowBurst(0.5, 0.31, 'heart', { palette: 'pink', R: 1.3 }); shell(0.5, 0.22, 'double', { palette: 'gold', palette2: 'rose', R: 1.05 }); });
+  /* ---- 致 2027 的信 703–773 ---- */
+  onAt(704.5, () => { shell(0.5, 0.34, 'heart', { palette: 'pink', R: 1.05 }); });
+  onAt(707.5, () => { shell(0.22, 0.28, 'chrysanthemum', { palette: 'rose', R: 0.9 }); shell(0.78, 0.28, 'chrysanthemum', { palette: 'champagne', R: 0.9 }); });
+  onAt(709.5, () => { fireTextShape('卞子睿', '#ffe4f1', '#ff5fa5', { xn: 0.5, yTop: isPortrait() ? 0.115 : 0.155, wFrac: isPortrait() ? 0.56 : 0.28, hold: 2.5, maxPts: 800 }); });
+  onAt(718.5, () => { fireTextShape('陈盈盈', '#fff0cc', '#ffa63a', { xn: 0.5, yTop: isPortrait() ? 0.115 : 0.155, wFrac: isPortrait() ? 0.56 : 0.28, hold: 2.5, maxPts: 800 }); });
+  onAt(726.5, () => { shell(0.28, 0.28, 'heart', { palette: 'pink', R: 0.95 }); shell(0.72, 0.28, 'heart', { palette: 'rose', R: 0.95 }); });
+  onAt(733.5, () => { nowBurst(0.5, 0.34, 'heart', { palette: 'rose', R: 1.4 }); });
+  onAt(741.0, () => { nowBurst(0.5, 0.3, 'double', { palette: 'pink', palette2: 'champagne', R: 1.08 }); shell(0.2, 0.24, 'willow', { palette: 'gold', R: 0.95 }); shell(0.8, 0.24, 'willow', { palette: 'gold', R: 0.95 }); });
+  onAt(749.0, () => { shell(0.35, 0.28, 'heart', { palette: 'pink', R: 0.85 }); shell(0.65, 0.28, 'heart', { palette: 'peach', R: 0.85 }); });
+  onAt(757.0, () => { shell(0.5, 0.24, 'willow', { palette: 'champagne', R: 1.05 }); shell(0.28, 0.26, 'chrysanthemum', { palette: 'rose', R: 0.9 }); shell(0.72, 0.26, 'chrysanthemum', { palette: 'gold', R: 0.9 }); });
+  onAt(765.0, () => { nowBurst(0.5, 0.31, 'heart', { palette: 'pink', R: 1.3 }); shell(0.5, 0.22, 'double', { palette: 'gold', palette2: 'rose', R: 1.05 }); });
 
-  /* ---- 尾声 490–570 ---- */
-  onAt(490.5, () => { shell(0.3, 0.26, 'chrysanthemum', { palette: 'gold', R: 1.0 }); shell(0.7, 0.26, 'chrysanthemum', { palette: 'champagne', R: 1.0 }); });
-  onAt(498.0, () => { shell(0.5, 0.22, 'willow', { palette: 'gold', R: 1.05 }); });
-  onAt(506.0, () => { nowBurst(0.5, 0.34, 'heart', { palette: 'pink', R: 1.5 }); shell(0.5, 0.22, 'willow', { palette: 'gold', R: 1.1 }); });
-  onAt(515.0, () => { shell(0.2, 0.26, 'ring', { palette: 'gold', R: 0.9 }); shell(0.8, 0.26, 'ring', { palette: 'rose', R: 0.9 }); });
-  onAt(524.0, () => { shell(0.5, 0.24, 'willow', { palette: 'champagne', R: 1.0 }); });
-  onAt(534.0, () => { shell(0.32, 0.22, 'peony', { palette: 'gold', R: 0.85 }); shell(0.68, 0.22, 'peony', { palette: 'pink', R: 0.85 }); });
-  onAt(544.0, () => { shell(0.5, 0.2, 'willow', { palette: 'gold', R: 0.95 }); });
-  onAt(554.0, () => { nowBurst(0.5, 0.3, 'heart', { palette: 'rose', R: 1.05 }); });
-  onAt(563.0, () => { shell(0.3, 0.24, 'chrysanthemum', { palette: 'gold', R: 0.85 }); shell(0.7, 0.24, 'chrysanthemum', { palette: 'champagne', R: 0.85 }); });
+  /* ---- 尾声 773–853 ---- */
+  onAt(773.5, () => { shell(0.3, 0.26, 'chrysanthemum', { palette: 'gold', R: 1.0 }); shell(0.7, 0.26, 'chrysanthemum', { palette: 'champagne', R: 1.0 }); });
+  onAt(780.5, () => { shell(0.5, 0.22, 'willow', { palette: 'gold', R: 1.05 }); });
+  onAt(786.2, () => { nowBurst(0.5, 0.34, 'heart', { palette: 'pink', R: 1.35 }); shell(0.25, 0.25, 'willow', { palette: 'gold', R: 0.9 }); shell(0.75, 0.25, 'willow', { palette: 'gold', R: 0.9 }); });
+  onAt(WISH_FW_T, () => { fireWishShape(); });
+  onAt(798.5, () => { shell(0.22, 0.26, 'ring', { palette: 'gold', R: 0.9 }); shell(0.78, 0.26, 'ring', { palette: 'rose', R: 0.9 }); });
+  onAt(807.5, () => { shell(0.5, 0.24, 'willow', { palette: 'champagne', R: 1.05 }); shell(0.3, 0.22, 'peony', { palette: 'gold', R: 0.8 }); shell(0.7, 0.22, 'peony', { palette: 'pink', R: 0.8 }); });
+  onAt(816.5, () => { nowBurst(0.5, 0.3, 'double', { palette: 'gold', palette2: 'rose', R: 1.1 }); });
+  onAt(826.0, () => { shell(0.5, 0.22, 'willow', { palette: 'gold', R: 1.0 }); });
+  onAt(835.0, () => { nowBurst(0.5, 0.31, 'heart', { palette: 'rose', R: 1.15 }); });
+  onAt(844.0, () => { shell(0.3, 0.24, 'chrysanthemum', { palette: 'gold', R: 0.9 }); shell(0.7, 0.24, 'chrysanthemum', { palette: 'champagne', R: 0.9 }); });
+  onAt(850.0, () => { shell(0.5, 0.2, 'willow', { palette: 'gold', R: 0.85 }); });
 
   events.sort((a, b) => a.t - b.t);
 
@@ -2529,6 +2743,17 @@ void main(){
   const paradeCaption = $('#paradeCaption');
   const replayBtn = $('#replayBtn');
   const letterWish = $('#letterWish');
+  const letterWishHead = $('#letterWishHead');
+  const letterWishText = $('#letterWishText');
+  const outroWish = $('#outroWish');
+  const outroWishHead = $('#outroWishHead');
+  const outroWishText = $('#outroWishText');
+  const wishBtnEl = $('#wishBtn');
+  const wishTxtEl = $('#wishTxt');
+  const vFilm = $('#vFilm');
+  const filmEndCard = $('#filmEndCard');
+  const filmSoundTip = $('#filmSoundTip');
+  const filmFsBtn = $('#filmFsBtn');
   const heartsLayer = $('#heartsLayer');
   const vXiaoxin = $('#vXiaoxin');
   const CIRC = 2 * Math.PI * 88;
@@ -2557,15 +2782,17 @@ void main(){
     { id: 'scene-final', a: 240, b: 300 },
     { id: 'scene-mid', a: 300, b: 356 },
     { id: 'scene-parade', a: 356, b: 420 },
-    { id: 'scene-letter', a: 420, b: 490 },
-    { id: 'scene-outro', a: 490, b: 99999 }
+    { id: 'scene-film', a: FILM_T0, b: FILM_T1 },
+    { id: 'scene-letter', a: LETTER_T0, b: OUTRO_T0 },
+    { id: 'scene-outro', a: OUTRO_T0, b: 99999 }
   ];
 
   // 文字 / 角色图案烟花期间，自动随机烟花静默窗口（保证图案清晰）
   const QUIET_WINDOWS = [
     [315.4, 320.8], [322.6, 328.1],
-    [426.0, 431.0], [435.0, 440.1],
-    [411.2, 416.5]
+    [708.4, 713.2], [717.4, 722.3],
+    [411.2, 416.5],
+    [WISH_FW_T - 1.6, WISH_FW_T + WISH_FW_HOLD + 1.6]
   ];
 
   /* ============================================================
@@ -2587,38 +2814,109 @@ void main(){
   let screenFlash = 0;
   let heartAcc = 0;
   let wish = '';
-  try { wish = localStorage.getItem('ny2027_wish') || ''; } catch (e) {}
-  if (letterWish && wish) letterWish.textContent = '2027 愿望：' + wish;
+  let wishStoreMode = 'local';
+  let lwKey = null;
+  let wishFwBoostUntil = 0;
+  let shinSeekAt = -1e9, filmSeekAt = -1e9;
+  const DEFAULT_WISH = '愿所念皆如愿，所行皆坦途';
+  function loadStoredWish() {
+    try { const v = localStorage.getItem('ny2027_wish'); if (v) { wish = v; wishStoreMode = 'local'; return; } } catch (e) {}
+    try { const v = sessionStorage.getItem('ny2027_wish'); if (v) { wish = v; wishStoreMode = 'session'; return; } } catch (e) {}
+  }
+  function storeWish(v) {
+    wish = v;
+    try { localStorage.setItem('ny2027_wish', v); wishStoreMode = 'local'; }
+    catch (e1) {
+      try { sessionStorage.setItem('ny2027_wish', v); wishStoreMode = 'session'; }
+      catch (e2) { wishStoreMode = 'memory'; }
+    }
+  }
+  function applyWishUI() {
+    const has = !!wish;
+    if (wishBtnEl) {
+      wishBtnEl.classList.toggle('lit', has);
+      wishBtnEl.setAttribute('aria-label', has ? '查看或修改愿望' : '许个愿');
+    }
+    if (wishTxtEl) wishTxtEl.textContent = has ? '愿望已点亮' : '许个愿';
+    if (outroWish) outroWish.classList.toggle('is-default', !has);
+    if (outroWishHead) outroWishHead.textContent = has ? '✦ 子睿 & 盈盈 的 2027 愿望 ✦' : '✦ 写给 2027 的愿望 ✦';
+    if (outroWishText) outroWishText.textContent = has ? wish : DEFAULT_WISH;
+    if (letterWish) letterWish.classList.toggle('is-default', !has);
+    if (letterWishHead) letterWishHead.textContent = has ? '✦ 子睿 & 盈盈 的 2027 愿望 ✦' : '✦ 写给 2027 的愿望 ✦';
+    lwKey = null;
+  }
+  function cleanShapeText(t) { return (t || '').replace(/[^\u4e00-\u9fffA-Za-z0-9]/g, ''); }
+  function wishFireText(w) {
+    const norm = (w || '').replace(/\s+/g, ' ').trim();
+    if (!norm) return '愿望成真';
+    const all = cleanShapeText(norm);
+    if (!all) return '愿望成真';
+    const arr = Array.from(all);
+    if (arr.length <= 8) return arr.join('');
+    const parts = norm.split(/[，。！？；、,.\!?;~～…\s]+/).map(cleanShapeText).filter(x => x.length >= 2);
+    let cand = '';
+    for (const part of parts) {
+      const n = Array.from(part).length;
+      if (n >= 2 && n <= 8 && n >= Array.from(cand).length) cand = part;
+    }
+    if (cand) return cand;
+    return arr.slice(0, 8).join('');
+  }
+  function fireWishShape() {
+    const txt = wishFireText(wish);
+    const n = Array.from(txt).length;
+    const portrait = isPortrait();
+    // 长愿望用小号字形掩膜，使每颗粒子在屏幕上保持 ~6px 的「大颗粒」质感，远看仍能读出字
+    const estW = n * 137 + 36;
+    const fontPx = Math.max(54, Math.min(128, Math.round(128 * 430 / estW)));
+    const wFrac = portrait ? Math.min(0.88, 0.26 + 0.112 * n) : Math.min(0.68, 0.14 + 0.085 * n);
+    fireTextShape(txt, '#fff4d6', '#ffb24d', {
+      xn: 0.5, yTop: portrait ? 0.28 : 0.3, wFrac, fontPx,
+      hold: WISH_FW_HOLD, maxPts: Math.min(3000, 1400 + n * 240)
+    });
+  }
+  loadStoredWish();
+  applyWishUI();
 
   /* ============================================================
      视频层（实拍镜头）控制
      ============================================================ */
   const plates = { midnight: $('#vMidnight'), spark: $('#vSpark'), star: $('#vStar'), flare: $('#vFlare') };
-  const plateState = { midnight: { on: false, key: '' }, star: { on: false, key: '' } };
+  const plateState = { midnight: { on: false, key: '', hero: false }, star: { on: false, key: '', hero: false } };
   const cutLock = {};
   const cutList = [];
+  let heroActive = false;
 
   function playVideo(el) {
     if (!el) return;
     try { const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+  }
+  function setHero(on) {
+    on = !!on;
+    if (on === heroActive) return;
+    heroActive = on;
+    document.body.classList.toggle('plate-hero', on);
   }
   function setDesiredPlate(name, want) {
     const el = plates[name]; if (!el) return;
     if (cutLock[name] && time < cutLock[name]) return;
     const st = plateState[name];
     if (want) {
-      if (!st.on || st.key !== want.key) {
-        st.on = true; st.key = want.key;
+      const hero = !!want.hero;
+      if (!st.on || st.key !== want.key || st.hero !== hero) {
+        st.on = true; st.key = want.key; st.hero = hero;
         try { el.currentTime = want.off; } catch (e) {}
         el.style.setProperty('--op', want.op);
+        el.classList.toggle('hero', hero);
         el.classList.add('show');
         playVideo(el);
       } else {
         el.style.setProperty('--op', want.op);
       }
     } else if (st.on) {
-      st.on = false; st.key = '';
+      st.on = false; st.key = ''; st.hero = false;
       el.classList.remove('show');
+      el.classList.remove('hero');
       try { el.pause(); } catch (e) {}
     }
   }
@@ -2628,35 +2926,44 @@ void main(){
       if (t >= cutList[i].until) {
         const c = cutList.splice(i, 1)[0];
         c.el.classList.remove('show');
+        if (c.hero) c.el.classList.remove('hero');
         if (cutLock[c.name] && t >= cutLock[c.name] - 0.02) cutLock[c.name] = 0;
         if (!plateState[c.name] || !plateState[c.name].on) { try { c.el.pause(); } catch (e) {} }
       }
     }
+    // 实拍城市烟花 = 独立的全屏黑色影院层（hero），不再用 screen 叠在插画背景上
     if (t >= 0 && t < 6) setDesiredPlate('midnight', { key: 'open', off: 0, op: 0.3 });
-    else if (t >= 300 && t < 315.4) setDesiredPlate('midnight', { key: 'mid', off: 0, op: 0.62 });
-    else if (t >= 340 && t < 344) setDesiredPlate('midnight', { key: 'palm', off: 8.2, op: 0.46 });
-    else if (t >= 490 && t < 514) setDesiredPlate('midnight', { key: 'outro', off: 0, op: 0.5 });
+    else if (t >= 300 && t < 315.4) setDesiredPlate('midnight', { key: 'mid', off: 0, op: 0.96, hero: true });
+    else if (t >= 340 && t < 344) setDesiredPlate('midnight', { key: 'palm', off: 8.2, op: 0.84, hero: true });
+    else if (t >= OUTRO_T0 && t < 786.6) setDesiredPlate('midnight', { key: 'outro', off: 0, op: 0.92, hero: true });
+    else if (t >= 797.0 && t < 813) setDesiredPlate('midnight', { key: 'outro2', off: 2.0, op: 0.9, hero: true });
     else setDesiredPlate('midnight', null);
 
     if (t >= 205 && t < 241) setDesiredPlate('star', { key: 'pre', off: 0, op: 0.3 });
-    else if (t >= 419.3 && t < 489.6) setDesiredPlate('star', { key: 'letter', off: 0, op: 0.4 });
+    else if (t >= LETTER_T0 - 0.7 && t < OUTRO_T0 - 0.4) setDesiredPlate('star', { key: 'letter', off: 0, op: 0.4 });
     else setDesiredPlate('star', null);
+
+    let heroOn = false;
+    if (plateState.midnight.on && plateState.midnight.hero) heroOn = true;
+    for (let i = 0; i < cutList.length; i++) if (cutList[i].hero) heroOn = true;
+    setHero(heroOn && !document.body.classList.contains('film-mode'));
   }
-  function playCut(name, offset, dur, op) {
+  function playCut(name, offset, dur, op, hero) {
     const el = plates[name]; if (!el) return;
     try { el.currentTime = offset; } catch (e) {}
     el.style.setProperty('--op', op);
+    el.classList.toggle('hero', !!hero);
     el.classList.add('show');
     const until = time + dur;
     cutLock[name] = until;
-    cutList.push({ name, el, until });
+    cutList.push({ name, el, until, hero: !!hero });
     playVideo(el);
   }
-  // 快速闪切事件：最后 10 秒用实拍金雨，最后 3 秒用三段实拍
-  onAt(290.0, () => { playCut('midnight', 6.65, 0.82, 0.55); });
-  onAt(297.0, () => { playCut('spark', 0.12, 0.68, 0.76); });
-  onAt(298.0, () => { playCut('spark', 6.35, 0.68, 0.76); });
-  onAt(299.0, () => { playCut('flare', 0.0, 0.78, 0.82); });
+  // 快速闪切事件：最后 10 秒用实拍金雨，最后 3 秒用三段实拍（hero 全屏黑底）
+  onAt(290.0, () => { playCut('midnight', 6.65, 0.82, 0.95, true); });
+  onAt(297.0, () => { playCut('spark', 0.12, 0.68, 0.97, true); });
+  onAt(298.0, () => { playCut('spark', 6.35, 0.68, 0.97, true); });
+  onAt(299.0, () => { playCut('flare', 0.0, 0.78, 0.97, true); });
   events.sort((a, b) => a.t - b.t);
 
   /* ============================================================
@@ -2680,12 +2987,12 @@ void main(){
   }
   const toastEl = $('#wishToast');
   let toastTimer = 0;
-  function toast(msg) {
+  function toast(msg, ms) {
     if (!toastEl) return;
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms || 2400);
   }
   function spawnMote(xv, sizeMin, sizeMax) {
     if (!heartsLayer || heartsLayer.children.length > 36) return;
@@ -2703,11 +3010,30 @@ void main(){
   }
   function tickHearts(t, dt) {
     const inWho = t >= 178 && t < 208;
-    const inLetter = t >= 420 && t < 490;
+    const inLetter = t >= LETTER_T0 && t < OUTRO_T0;
     heartAcc += dt * ((inWho ? 1.3 : 0) + (inLetter ? 0.85 : 0));
     let guard = 0;
     while (heartAcc >= 1 && guard++ < 4) { heartAcc -= 1; spawnMote(null, 12, 26); }
     if (heartAcc > 3) heartAcc = 3;
+  }
+
+  /* 信尾星愿卡：逐字浮现（按时间轴确定性驱动，支持跳转/冻结） */
+  const LETTER_WISH_T0 = LETTER_T0 + 8.9;
+  function updateLetterWish(t) {
+    const el = letterWishText; if (!el) return;
+    const full = wish || DEFAULT_WISH;
+    const arr = Array.from(full);
+    const p = t - LETTER_WISH_T0;
+    let n = 0;
+    if (p > 0) n = Math.min(arr.length, Math.floor(p / 0.075));
+    const typing = p > 0 && p < arr.length * 0.075 + 1.0;
+    const key = full + '|' + n + '|' + (typing ? 1 : 0);
+    if (key === lwKey) return;
+    lwKey = key;
+    el.textContent = arr.slice(0, n).join('');
+    if (typing || (p > 0 && n < arr.length)) {
+      const c = document.createElement('span'); c.className = 'caret'; el.appendChild(c);
+    }
   }
 
   /* ============================================================
@@ -2720,7 +3046,8 @@ void main(){
     curRem = -1; paradeIdx = -1; marqueeIdx = -2; replayShown = false; lastClockStr = '';
     activeSceneId = '';
     $$('.scene').forEach(s => s.classList.remove('active'));
-    document.body.classList.remove('in-final', 'in-post', 'sky-dim');
+    document.body.classList.remove('in-final', 'in-post', 'sky-dim', 'film-mode', 'plate-hero', 'wish-fw');
+    lwKey = null; wishFwBoostUntil = 0;
     cdWrap.classList.remove('hide', 'dramatic');
     cdRing.classList.remove('flash');
     cdCap.classList.remove('burst');
@@ -2745,11 +3072,15 @@ void main(){
       const el = plates[k];
       if (!el) return;
       el.classList.remove('show');
+      el.classList.remove('hero');
       try { el.pause(); el.currentTime = 0; } catch (e) {}
     });
-    plateState.midnight = { on: false, key: '' };
-    plateState.star = { on: false, key: '' };
+    plateState.midnight = { on: false, key: '', hero: false };
+    plateState.star = { on: false, key: '', hero: false };
+    heroActive = false;
     if (vXiaoxin) { try { vXiaoxin.pause(); vXiaoxin.currentTime = 0; } catch (e) {} }
+    if (vFilm) { try { vFilm.pause(); vFilm.currentTime = 0; } catch (e) {} }
+    if (filmEndCard) filmEndCard.classList.remove('show');
   }
   function restart() {
     frozenAt = null;
@@ -2803,18 +3134,63 @@ void main(){
     if (sid !== activeSceneId) {
       activeSceneId = sid;
       $$('.scene').forEach(s => s.classList.toggle('active', s.id === sid));
-      if (sid === 'scene-letter' && letterWish) {
-        letterWish.textContent = wish ? '2027 愿望：' + wish : '';
-      }
+      document.body.classList.toggle('film-mode', sid === 'scene-film');
+      if (sid === 'scene-film') { try { FX.clear(); } catch (e) {} }
+      lwKey = null;
     }
-    // 小新小剧场视频
+    // 小新小剧场（原声）：TV 播放时 BGM 完全让位，让原声清清楚楚
+    const frozen = frozenAt != null;
+    const inShin = sid === 'scene-shin';
     if (vXiaoxin) {
-      if (sid === 'scene-shin') {
-        if (vXiaoxin.paused && vXiaoxin.currentTime < 11.4) playVideo(vXiaoxin);
-      } else if (!vXiaoxin.paused) {
-        vXiaoxin.pause();
-      }
+      if (inShin) {
+        const xt = clamp(t - 40, 0, XIAOXIN_DUR);
+        vXiaoxin.muted = !audio.isEnabled();
+        const target = Math.min(xt, XIAOXIN_DUR - 0.06);
+        if (frozen) {
+          if (!vXiaoxin.paused) vXiaoxin.pause();
+          if (Math.abs(vXiaoxin.currentTime - target) > 0.08) { try { vXiaoxin.currentTime = target; } catch (e) {} }
+        } else if (xt >= XIAOXIN_DUR - 0.12) {
+          if (!vXiaoxin.paused) vXiaoxin.pause();
+          if (vXiaoxin.currentTime < XIAOXIN_DUR - 0.6) { try { vXiaoxin.currentTime = target; } catch (e) {} }
+        } else {
+          const nowMs = performance.now();
+          if (Math.abs(vXiaoxin.currentTime - xt) > 1.3 && nowMs - shinSeekAt > 1600) {
+            shinSeekAt = nowMs; try { vXiaoxin.currentTime = xt; } catch (e) {}
+          }
+          if (vXiaoxin.paused) playVideo(vXiaoxin);
+        }
+      } else if (!vXiaoxin.paused) vXiaoxin.pause();
     }
+
+    // 动画贺岁大电影（4K 全景）：视频自带原声/BGM，原封不动播放
+    const inFilm = sid === 'scene-film';
+    if (vFilm) {
+      if (inFilm) {
+        const ft = clamp(t - FILM_T0, 0, FILM_DUR);
+        vFilm.muted = !audio.isEnabled();
+        if (frozen) {
+          if (!vFilm.paused) vFilm.pause();
+          if (Math.abs(vFilm.currentTime - ft) > 0.08) { try { vFilm.currentTime = ft; } catch (e) {} }
+        } else {
+          const nowMs = performance.now();
+          if (ft < FILM_DUR - 0.25 && Math.abs(vFilm.currentTime - ft) > 1.4 && nowMs - filmSeekAt > 2200) {
+            filmSeekAt = nowMs; try { vFilm.currentTime = ft; } catch (e) {}
+          }
+          if (vFilm.paused && !vFilm.ended) playVideo(vFilm);
+        }
+        if (filmEndCard) filmEndCard.classList.toggle('show', ft >= FILM_DUR - 2.8);
+        if (filmSoundTip) filmSoundTip.classList.toggle('hide', audio.isEnabled());
+      } else if (!vFilm.paused) vFilm.pause();
+      if (!inFilm && filmEndCard) filmEndCard.classList.remove('show');
+    }
+
+    // 声音总控：动画 BGM 在小新原声与电影原声期间暂停让位
+    const tvOwnSound = inShin && (t - 40) < (XIAOXIN_DUR + 0.25);
+    audio.bed(audio.isEnabled() && !inFilm && !tvOwnSound, 0.5);
+
+    // 愿望烟花升空时压暗尾声 DOM（让夜空里的愿望文字清晰）
+    const wishFwOn = sid === 'scene-outro' && ((t >= WISH_FW_T - 1.3 && t <= WISH_FW_T + WISH_FW_HOLD + 1.9) || t < wishFwBoostUntil);
+    document.body.classList.toggle('wish-fw', wishFwOn);
 
     // 最后 60 秒
     if (inFinal) {
@@ -2888,7 +3264,7 @@ void main(){
     }
 
     // 重播按钮
-    const showReplay = t >= 500;
+    const showReplay = t >= OUTRO_T0 + 10;
     if (showReplay !== replayShown) {
       replayShown = showReplay;
       replayBtn.classList.toggle('show', showReplay);
@@ -2901,7 +3277,9 @@ void main(){
     if (FX.shapeCount() > 0) dimSky = true;
     document.body.classList.toggle('sky-dim', dimSky);
 
-    // 实拍视频层
+    // 信尾星愿卡 · 逐字浮现
+    if (sid === 'scene-letter') updateLetterWish(t);
+    // 实拍视频层（hero 全屏/普通层）
     updatePlates(t);
     // 漂浮爱心
     tickHearts(t, lastDt);
@@ -2935,19 +3313,21 @@ void main(){
     if (t < 340) return 2.0;
     if (t < 356) return 1.7;
     if (t < 420) return 1.35;
-    if (t < 490) return 0.95;
-    if (t < 530) return 0.72;
-    if (t < 570) return 0.45;
-    return 0.26;
+    if (t < FILM_T1) return 0;          // 动画大电影 · 纯画面不放自动烟花
+    if (t < OUTRO_T0) return 0.95;
+    if (t < 811) return 0.7;
+    if (t < 842) return 0.5;
+    return 0.34;
   }
   function autoPalette(t) {
     if (t >= 300 && t < 356) return pick(['gold', 'red', 'gold', 'champagne', 'cyan', 'violet', 'rose', 'rainbow']);
-    if (t >= 420 && t < 490) return pick(['rose', 'pink', 'peach', 'gold', 'violet', 'champagne']);
-    if (t >= 490) return pick(['gold', 'champagne', 'rose', 'pink', 'cyan']);
+    if (t >= LETTER_T0 && t < OUTRO_T0) return pick(['rose', 'pink', 'peach', 'gold', 'violet', 'champagne']);
+    if (t >= OUTRO_T0) return pick(['gold', 'champagne', 'rose', 'pink', 'cyan']);
     return pick(['gold', 'rose', 'cyan', 'violet', 'peach', 'pink', 'champagne', 'emerald', 'ice', 'red']);
   }
   const AUTO_TYPES = ['peony', 'peony', 'chrysanthemum', 'chrysanthemum', 'peony', 'willow', 'ring', 'crackle', 'palm', 'heart', 'double', 'peony', 'chrysanthemum'];
   function isQuiet(t) {
+    if (t >= FILM_T0 && t < FILM_T1) return true;
     for (const q of QUIET_WINDOWS) { if (t >= q[0] && t < q[1]) return true; }
     if (t >= 356 && t < 420) {
       const local = t - 356;
@@ -2994,7 +3374,8 @@ void main(){
 
   // 点击夜空放小烟花
   stage.addEventListener('pointerdown', e => {
-    if (e.target && e.target.closest && e.target.closest('button, a, input, #wishModal, .film-frame')) return;
+    if (document.body.classList.contains('film-mode')) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, input, #wishModal, .film-frame, #scene-film')) return;
     if (time >= 296.8 && time < 300.2) return;
     if (isQuiet(time)) return;
     const xn = clamp(e.clientX / innerWidth, 0.02, 0.98);
@@ -3012,14 +3393,23 @@ void main(){
     stage.style.setProperty('--py', py.toFixed(3));
   }, { passive: true });
 
-  // 心愿
+  // 心愿（贯穿全片的许愿仪式）
   const wishModal = $('#wishModal');
   const wishInput = $('#wishInput');
+  const wishCount = $('#wishCount');
+  function updateWishCount() {
+    if (!wishCount || !wishInput) return;
+    wishCount.textContent = Array.from(wishInput.value || '').length + ' / 80';
+  }
   function openWish() {
     if (!wishModal) return;
     wishModal.classList.add('open');
     wishModal.setAttribute('aria-hidden', 'false');
-    if (wishInput) { wishInput.value = wish; setTimeout(() => { try { wishInput.focus(); } catch (e) {} }, 140); }
+    if (wishInput) {
+      wishInput.value = wish;
+      updateWishCount();
+      setTimeout(() => { try { wishInput.focus(); } catch (e) {} }, 140);
+    }
   }
   function closeWish() {
     if (!wishModal) return;
@@ -3031,21 +3421,34 @@ void main(){
   const wishCancel = $('#wishCancel');
   if (wishCancel) wishCancel.addEventListener('click', e => { e.stopPropagation(); closeWish(); });
   if (wishModal) wishModal.addEventListener('pointerdown', e => { if (e.target === wishModal) closeWish(); });
+  if (wishInput) wishInput.addEventListener('input', updateWishCount);
   const wishSubmit = $('#wishSubmit');
   if (wishSubmit) wishSubmit.addEventListener('click', e => {
     e.stopPropagation();
-    const v = (wishInput && wishInput.value ? wishInput.value.trim() : '').slice(0, 40);
+    const raw = (wishInput && wishInput.value ? wishInput.value : '').replace(/\s+/g, ' ').trim();
+    const v = Array.from(raw).slice(0, 80).join('');
     if (v) {
-      wish = v;
-      try { localStorage.setItem('ny2027_wish', wish); } catch (err) {}
+      storeWish(v);
+      applyWishUI();
+      closeWish();
+      toast('✦ 愿望已点亮：' + v + (wishStoreMode === 'local' ? '' : '（仅本次会话保留）'), 4600);
+      FX.burst(0.5, 0.3, 'heart', { palette: 'pink', R: 1.1 });
+      FX.burst(0.5, 0.28, 'chrysanthemum', { palette: 'gold', R: 0.92 });
+      FX.burst(0.26, 0.26, 'peony', { palette: 'rose', R: 0.82 });
+      FX.burst(0.74, 0.26, 'peony', { palette: 'gold', R: 0.82 });
+      for (let i = 0; i < 12; i++) spawnMote(rand(10, 90), 16, 30);
+      audio.sparkle();
+      if (time > WISH_FW_T + 0.6) {
+        wishFwBoostUntil = time + WISH_FW_HOLD + 2.8;
+        setTimeout(() => { try { fireWishShape(); } catch (err) {} }, 700);
+      }
+    } else {
+      closeWish();
+      toast('新年快乐，愿你所念皆如愿 ✦', 2600);
+      FX.burst(0.5, 0.3, 'heart', { palette: 'pink', R: 1.0 });
+      FX.burst(0.5, 0.28, 'chrysanthemum', { palette: 'gold', R: 0.85 });
+      for (let i = 0; i < 8; i++) spawnMote(rand(10, 90), 16, 30);
     }
-    closeWish();
-    if (letterWish) letterWish.textContent = wish ? '2027 愿望：' + wish : '';
-    toast(v ? '愿望已交给 2027 的星空 ✦' : '新年快乐，愿你所念皆如愿 ✦');
-    FX.burst(0.5, 0.3, 'heart', { palette: 'pink', R: 1.0 });
-    FX.burst(0.3, 0.26, 'peony', { palette: 'gold', R: 0.82 });
-    FX.burst(0.7, 0.26, 'peony', { palette: 'rose', R: 0.82 });
-    for (let i = 0; i < 8; i++) spawnMote(rand(10, 90), 16, 30);
   });
   if (wishInput) wishInput.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); if (wishSubmit) wishSubmit.click(); }
@@ -3076,6 +3479,24 @@ void main(){
       audio.sparkle();
     });
   }
+
+  // 动画大电影：全屏观看（点击画面或按钮）
+  function toggleFilmFs() {
+    const d = document;
+    if (d.fullscreenElement || d.webkitFullscreenElement) {
+      const ex = d.exitFullscreen || d.webkitExitFullscreen;
+      if (ex) { try { ex.call(d); } catch (e) {} }
+    } else if (vFilm) {
+      const rq = vFilm.requestFullscreen || vFilm.webkitRequestFullscreen;
+      if (rq) { try { const pr = rq.call(vFilm); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} }
+    }
+  }
+  const sceneFilmEl = $('#scene-film');
+  if (sceneFilmEl) sceneFilmEl.addEventListener('click', e => {
+    if (e.target && e.target.closest && e.target.closest('#filmFsBtn')) return;
+    toggleFilmFs();
+  });
+  if (filmFsBtn) filmFsBtn.addEventListener('click', e => { e.stopPropagation(); toggleFilmFs(); });
 
   // 键盘：S 音效、R 重播、F 电影遮幅
   document.addEventListener('keydown', e => {
@@ -3113,7 +3534,6 @@ void main(){
     updateUI(time);
     runEvents(time, gap);
     if (!gap) tickAuto(time, dt);
-    audio.music(time);
 
     if (screenFlash > 0.001) {
       screenFlash *= Math.exp(-dt * 4.4);
