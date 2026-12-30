@@ -3694,12 +3694,20 @@ void main(){
     if (!rel) return;
     if (IS_FILE) { wolfFrameEl.src = rel; return; }   // 本地：直接相对路径，秒开
     // 线上：jsDelivr 只给 text/plain → 用 fetch（CORS *）取回 19.5MB 单文件 HTML，转 Blob URL 塞进 iframe
+    // v8.1 对冲下载：主源先发；9s 内没下完就并行向 gh-proxy 再要一份，谁先到用谁（另一路 abort）；
+    //      55s 仍没到 → 直接让 iframe 自己去加载 Pages 源站同名文件（兜底，不无限干等）
     wolfFetchStage = 1;
-    const viaBlob = url => fetch(url).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
-      .then(txt => { wolfFrameEl.src = URL.createObjectURL(new Blob([txt], { type: 'text/html' })); });
-    viaBlob(CDN_BASE + rel)
-      .catch(() => { wolfFetchStage = 2; return viaBlob(GH_PROXY_BASE + rel); })
-      .catch(() => { wolfFetchStage = 3; try { wolfFrameEl.src = PAGES_BASE + rel; } catch (e) {} });
+    const viaBlob = (url, ctl) => fetch(url, ctl ? { signal: ctl.signal } : undefined)
+      .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(txt => { if (!txt || txt.length < 400000) throw new Error('short'); return txt; });
+    let done = false;
+    const c1 = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const c2 = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const abortBoth = () => { try { c1 && c1.abort(); } catch (e) {} try { c2 && c2.abort(); } catch (e) {} };
+    const win = txt => { if (done) return; done = true; abortBoth(); try { wolfFrameEl.src = URL.createObjectURL(new Blob([txt], { type: 'text/html' })); } catch (e) {} };
+    viaBlob(CDN_BASE + rel, c1).then(win).catch(() => {});
+    setTimeout(() => { if (done) return; wolfFetchStage = 2; viaBlob(GH_PROXY_BASE + rel, c2).then(win).catch(() => {}); }, 9000);
+    setTimeout(() => { if (done) return; done = true; abortBoth(); wolfFetchStage = 3; try { wolfFrameEl.src = PAGES_BASE + rel; } catch (e) {} }, 55000);
   }
   function updateWolf(t, now) {
     if (wolf.lite) return;
