@@ -1766,6 +1766,9 @@ body.late .jump-btn{ display:inline-flex; animation:soundPulse 2.6s ease-in-out 
   .wait-pv-note{ display:none; }
 }
 
+/* 修复：.scene 默认 pointer-events:none，候场卡必须自己接收指针事件，否则点击穿透到狼堡 iframe */
+.wait-card{ pointer-events:auto; cursor:default; }
+
 </style>
 </head>
 <body>
