@@ -4830,6 +4830,15 @@ html.ny27-cd #ui, html.ny27-cd #toast{opacity:0 !important; pointer-events:none 
   function post(t, d){ try { (W.parent || W).postMessage(Object.assign({ src: 'ny27-wolf', type: t }, d || {}), '*'); } catch(e){} }
   function pick(a){ return a[(Math.random()*a.length)|0]; }
 
+  /* ---- rAF 休眠门：父页面不在狼堡段时冻结 three.js 渲染循环（省下整块 GPU，视频段不再掉帧） ---- */
+  var sleeping = false, rafQ = [];
+  var _raf = W.requestAnimationFrame ? W.requestAnimationFrame.bind(W) : function(cb){ return setTimeout(function(){ cb(performance.now()); }, 16); };
+  function setSleep(on){
+    on = !!on; if (on === sleeping) return; sleeping = on;
+    if (!on) { var q = rafQ; rafQ = []; for (var i = 0; i < q.length; i++) { (function(cb){ _raf(cb); })(q[i]); } }
+  }
+  try { W.requestAnimationFrame = function(cb){ if (!sleeping) return _raf(cb); if (rafQ.length < 8) rafQ.push(cb); return 0; }; } catch(e){}
+
   function ensureCanvas(){
     if (cv) return;
     cv = D.getElementById('ny27-fw');
@@ -4917,6 +4926,8 @@ html.ny27-cd #ui, html.ny27-cd #toast{opacity:0 !important; pointer-events:none 
     var d = ev.data; if (!d || d.src !== 'ny27-parent' || !d.cmd) return;
     var cmd = d.cmd;
     if (cmd === 'ping') { post('pong', { ready: active }); return; }
+    if (cmd === 'sleep') { setSleep(true); return; }
+    if (cmd === 'wake') { setSleep(false); return; }
     if (!active) return;
     if (cmd === 'phase') { click('#time button[data-phase="' + (d.n == null ? 2 : d.n) + '"]'); }
     else if (cmd === 'jump') {

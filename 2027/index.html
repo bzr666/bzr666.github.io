@@ -1769,6 +1769,25 @@ body.late .jump-btn{ display:inline-flex; animation:soundPulse 2.6s ease-in-out 
 /* 修复：.scene 默认 pointer-events:none，候场卡必须自己接收指针事件，否则点击穿透到狼堡 iframe */
 .wait-card{ pointer-events:auto; cursor:default; }
 
+/* ---------- v6.1 稳播优化：缓冲提示 + 低帧率自动省流模式 ---------- */
+#bufTip{
+  position:absolute; left:50%; bottom:5.5vh; transform:translateX(-50%) translateY(6px);
+  display:flex; align-items:center; gap:8px; padding:7px 16px; border-radius:999px;
+  background:rgba(9,10,28,.62); border:1px solid rgba(255,214,140,.28); color:#ffe9c0;
+  font-size:12px; letter-spacing:.12em; pointer-events:none; z-index:80;
+  opacity:0; visibility:hidden; transition:opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
+  backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+}
+#bufTip.show{ opacity:1; visibility:visible; transform:translateX(-50%) translateY(0); transition:opacity .35s ease, transform .35s ease, visibility 0s; }
+#bufTip i{ width:5px; height:5px; border-radius:50%; background:#ffd98e; animation:bufDot 1s ease-in-out infinite; }
+#bufTip i:nth-child(2){ animation-delay:.15s; }
+#bufTip i:nth-child(3){ animation-delay:.3s; }
+@keyframes bufDot{ 0%,100%{ opacity:.25; transform:scale(.8); } 50%{ opacity:1; transform:scale(1.15); } }
+
+body.perf-low #stage *{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+body.perf-low #plates video, body.perf-low .bg-img{ mix-blend-mode:normal !important; }
+body.perf-low .film-blur{ display:none !important; }
+
 </style>
 </head>
 <body>
@@ -1789,14 +1808,17 @@ body.late .jump-btn{ display:inline-flex; animation:soundPulse 2.6s ease-in-out 
 
   <!-- ===== 实拍视频层（去水印 · 4K 宽银幕） ===== -->
   <div id="plates" aria-hidden="true">
-    <video class="plate" id="vMidnight" muted loop playsinline preload="auto" poster="assets_v2/posters/midnight.jpg" src="assets_v2/video/midnight_reel.mp4"></video>
-    <video class="plate" id="vSpark" muted playsinline preload="auto" poster="assets_v2/posters/spark.jpg" src="assets_v2/video/spark_reel.mp4"></video>
-    <video class="plate" id="vStar" muted loop playsinline preload="auto" poster="assets_v2/posters/star.jpg" src="assets_v2/video/star_loop.mp4"></video>
-    <video class="plate" id="vFlare" muted playsinline preload="auto" poster="assets_v2/posters/flare.jpg" src="assets_v2/video/flare_reel.mp4"></video>
+    <video class="plate" id="vMidnight" muted loop playsinline preload="none" poster="assets_v2/posters/midnight.jpg" src="assets_v2/video/midnight_reel.mp4"></video>
+    <video class="plate" id="vSpark" muted playsinline preload="none" poster="assets_v2/posters/spark.jpg" src="assets_v2/video/spark_reel.mp4"></video>
+    <video class="plate" id="vStar" muted loop playsinline preload="none" poster="assets_v2/posters/star.jpg" src="assets_v2/video/star_loop.mp4"></video>
+    <video class="plate" id="vFlare" muted playsinline preload="none" poster="assets_v2/posters/flare.jpg" src="assets_v2/video/flare_reel.mp4"></video>
   </div>
 
   <!-- ===== WebGL2 光绘烟花层 ===== -->
   <canvas id="gl" aria-hidden="true"></canvas>
+
+  <!-- ===== 缓冲提示（视频还没就绪时给个交代，不黑屏） ===== -->
+  <div id="bufTip" aria-hidden="true"><i></i><i></i><i></i><span>正在缓冲影片…</span></div>
 
   <!-- ===== 狼堡 3D 场景层（桌面 / 平板加载；手机走轻量夜景） ===== -->
   <div id="wolfStage" aria-hidden="true">
@@ -1900,7 +1922,7 @@ body.late .jump-btn{ display:inline-flex; animation:soundPulse 2.6s ease-in-out 
           <div class="tv-antenna"><i></i><i></i></div>
           <div class="tv-body">
             <div class="tv-screen">
-              <video id="vXiaoxin" muted playsinline preload="auto" poster="assets_v2/posters/xiaoxin.jpg" src="assets_v2/video/xiaoxin_reel.mp4"></video>
+              <video id="vXiaoxin" muted playsinline preload="none" poster="assets_v2/posters/xiaoxin.jpg" src="assets_v2/video/xiaoxin_reel.mp4"></video>
               <div class="tv-static" id="tvStatic"></div>
               <div class="tv-glare"></div>
               <div class="tv-rec"><i></i> REC · 原声</div>
@@ -1919,7 +1941,7 @@ body.late .jump-btn{ display:inline-flex; animation:soundPulse 2.6s ease-in-out 
     <!-- ===== Act 2 · 喜羊羊与灰太狼 · 3D 羊村贺岁 64–116 ===== -->
     <section class="scene" id="scene-yang">
       <div class="xys-cine">
-        <video id="vXys" muted playsinline preload="auto" poster="assets_v3/posters/xiyangyang_street.jpg" src="assets_v3/video/xiyangyang_reel.mp4"></video>
+        <video id="vXys" muted playsinline preload="none" poster="assets_v3/posters/xiyangyang_street.jpg" src="assets_v3/video/xiyangyang_reel.mp4"></video>
         <div class="xys-veil" id="xysVeil"></div>
         <div class="xys-title" id="xysTitle">
           <div class="kicker">动画贺岁 · 第 一 幕</div>
@@ -2054,7 +2076,7 @@ body.late .jump-btn{ display:inline-flex; animation:soundPulse 2.6s ease-in-out 
     <section class="scene" id="scene-film">
       <div class="film-cine">
         <div class="film-blur" aria-hidden="true"></div>
-        <video id="vFilm" muted playsinline preload="auto" poster="assets_v2/posters/film.jpg" src="assets_v2/video/anime_film_4k.mp4"></video>
+        <video id="vFilm" muted playsinline preload="none" poster="assets_v2/posters/film.jpg" src="assets_v2/video/anime_film_4k.mp4"></video>
         <div class="film-cover" id="filmCover">
           <div class="fc-kicker">2027 贺岁动画大电影</div>
           <div class="fc-title">给 2027 的一封<br>动画情书</div>
@@ -3285,6 +3307,7 @@ void main(){
   const heartsLayer = $('#heartsLayer');
   const vXiaoxin = $('#vXiaoxin');
   const vXys = $('#vXys');
+  const bufTip = $('#bufTip');
   const sceneYangEl = $('#scene-yang');
   const sceneWolfEl = $('#scene-wolf');
   const tvBox = $('#tvBox');
@@ -3344,6 +3367,8 @@ void main(){
   let shinSeekAt = -1e9, filmSeekAt = -1e9, xysSeekAt = -1e9;
   let userTapped = false, lastDt = 0.016;
   let jumpShown = false;
+  let bufShown = false;
+  let perfAcc = 0, perfN = 0, perfLow = false;
   const DEFAULT_WISH = '愿所念皆如愿，所行皆坦途';
 
   function initTime() {
@@ -3427,6 +3452,71 @@ void main(){
   const plateState = { midnight: { on: false, key: '', hero: false }, star: { on: false, key: '', hero: false } };
   let heroActive = false;
   function playVideo(el) { if (!el) return; try { const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+
+  /* ============================================================
+     视频调度器（v6.1 稳播优化）
+     所有 <video> 默认 preload="none"，按时间轴提前量逐个开下 → 开页只拉小新 + BGM，
+     不再一上来就并发几百 MB；当前幕/跳段落时立刻优先加载；手机/平板/省流自动换轻量版。
+     ============================================================ */
+  let LIGHT_MEDIA = (innerWidth < 1024) || params.has('light') || (navigator.connection && navigator.connection.saveData === true);
+  const LIGHT_SRC = {
+    film: 'assets_v2/video/anime_film_720.mp4',
+    xys: 'assets_v3/video/xiyangyang_reel_720.mp4',
+    midnight: 'assets_v2/video/midnight_reel_720.mp4',
+    star: 'assets_v2/video/star_loop_720.mp4'
+  };
+  const VIDS = { xiaoxin: vXiaoxin, xys: vXys, film: vFilm, midnight: plates.midnight, star: plates.star };
+  const vidStarted = {}, vidErrors = {};
+  const vidQueue = [];
+  let vidLastStart = -1e9;
+  function startVid(key, now) {
+    const el = VIDS[key];
+    if (!el || vidStarted[key]) return;
+    vidStarted[key] = true; vidLastStart = now;
+    const qi = vidQueue.indexOf(key); if (qi >= 0) vidQueue.splice(qi, 1);
+    if (LIGHT_MEDIA && LIGHT_SRC[key]) {
+      const cur = el.getAttribute('src') || '';
+      if (cur.indexOf(LIGHT_SRC[key]) < 0) { el.setAttribute('data-hd', cur); el.setAttribute('src', LIGHT_SRC[key]); }
+    }
+    try { el.preload = 'auto'; el.load(); } catch (e) {}
+  }
+  function vidKick(key, urgent, now) {
+    if (vidStarted[key] || !VIDS[key]) return;
+    if (urgent) { startVid(key, now); return; }
+    if (vidQueue.indexOf(key) < 0) vidQueue.push(key);
+  }
+  function pumpVidQueue(now) {
+    if (!vidQueue.length || now - vidLastStart < 2200) return;
+    startVid(vidQueue[0], now);
+  }
+  Object.keys(VIDS).forEach(key => {
+    const el = VIDS[key]; if (!el) return;
+    el.addEventListener('error', () => {
+      if (!vidStarted[key]) return;
+      const hd = el.getAttribute('data-hd');
+      if (hd && el.getAttribute('src') !== hd) { el.removeAttribute('data-hd'); el.setAttribute('src', hd); try { el.load(); } catch (e) {} return; }
+      const n = (vidErrors[key] = (vidErrors[key] || 0) + 1);
+      if (n <= 2) setTimeout(() => { if (vidStarted[key]) { try { el.load(); } catch (e) {} } }, 1200 * n);
+    });
+  });
+  // 网速自测（仅 http/https）：用已经加载完的背景图实测吞吐，低于 8Mbps 自动切 720p 轻量片源，避免慢网卡顿
+  (function probeNet() {
+    if (location.protocol === 'file:' || !performance.getEntriesByType) return;
+    const run = () => {
+      if (LIGHT_MEDIA) return;
+      try {
+        const es = performance.getEntriesByType('resource');
+        for (const e of es) {
+          if (e.name.indexOf('bg-desktop-4k.webp') >= 0 && e.transferSize > 100000 && e.duration > 0) {
+            const mbps = (e.transferSize * 8) / (e.duration / 1000) / 1e6;
+            if (mbps < 8) LIGHT_MEDIA = true;
+            return;
+          }
+        }
+      } catch (err) {}
+    };
+    setTimeout(run, 900); setTimeout(run, 3200);
+  })();
   function setHero(on) {
     on = !!on;
     if (on === heroActive) return;
@@ -3484,7 +3574,7 @@ void main(){
   ];
   const wolf = {
     lite: WOLF_LITE, ready: false, fallback: false, lastUser: -1e9, lastJumpSent: 0,
-    curLoc: -1, tourIdx: -1, wantLoc: null, waitIdx: -1, musicKey: '', pingAt: 0, phaseSent: false, cdKey: ''
+    curLoc: -1, tourIdx: -1, wantLoc: null, waitIdx: -1, musicKey: '', pingAt: 0, phaseSent: false, cdKey: '', sleepKey: ''
   };
   function wolfSyncCd(t) {
     // 整个狼堡章节都隐藏 iframe 自带 UI，由我们的导演 UI 接管（更干净，倒数时绝无杂物）
@@ -3539,8 +3629,8 @@ void main(){
   let wolfLoadStarted = false, wolfLoadAt = 0;
   function updateWolf(t, now) {
     if (wolf.lite) return;
-    // 懒加载：候场立即加载；正片在狼堡入场前 46s 开始加载（约 2 分半处），避免和开幕/视频抢资源
-    if (!wolfLoadStarted && wolfFrameEl && (t < 0 || (t >= T.WOLF0 - 46 && t < T.MID0 + 2))) {
+    // 懒加载：候场立即加载；正片在狼堡入场前 30s 开始加载（约 2 分 14 秒处），避免和视频抢带宽
+    if (!wolfLoadStarted && wolfFrameEl && (t < 0 || (t >= T.WOLF0 - 30 && t < T.MID0 + 2))) {
       wolfLoadStarted = true; wolfLoadAt = now;
       const wsrc = wolfFrameEl.getAttribute('data-src');
       if (wsrc) wolfFrameEl.src = wsrc;
@@ -3551,6 +3641,10 @@ void main(){
       if (!wolf.fallback && wolfLoadStarted && now - wolfLoadAt > 30000 && t >= T.WOLF_BRIDGE_END - 0.4 && t < T.CD0) wolf.fallback = true;
       return;
     }
+    // 空转休眠：狼堡不在台上（开篇~谁和谁、零点之后）时冻结 iframe 里的 rAF，three.js 不再空烧 GPU
+    const wolfAwake = (t < 0) || (t >= T.WOLF0 - 1.4 && t < T.MID0 + 0.8);
+    const sleepKey = wolfAwake ? 'wake' : 'sleep';
+    if (sleepKey !== wolf.sleepKey) { wolf.sleepKey = sleepKey; wSend(sleepKey); }
     wolfSyncCd(t);
     // 音乐：与全局声音开关同步；候场 / 夜游 / 倒数 播放，零点前收声
     let wantMusic = false, vol = 0.6;
@@ -3589,6 +3683,13 @@ void main(){
      ============================================================ */
   function flashScreen(v) { screenFlash = Math.max(screenFlash, v); }
   ['pointerdown', 'keydown', 'touchstart'].forEach(evt => { window.addEventListener(evt, () => { userTapped = true; }, { passive: true }); });
+  // 浏览器若因"非手势"拦了带声音的播放，任意一次点击/按键都补一次 play()
+  ['pointerdown', 'keydown', 'touchstart'].forEach(evt => { window.addEventListener(evt, () => {
+    const sidNow = activeSceneId;
+    if (sidNow === 'scene-shin' && vXiaoxin && vXiaoxin.paused && vXiaoxin.readyState >= 2) playVideo(vXiaoxin);
+    if (sidNow === 'scene-yang' && vXys && vXys.paused && vXys.readyState >= 2) playVideo(vXys);
+    if (sidNow === 'scene-film' && vFilm && vFilm.paused && vFilm.readyState >= 2) playVideo(vFilm);
+  }, { passive: true }); });
   function vibrate(p) { if (!userTapped) return; try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
   function pulseRing() {
     if (!cdRing) return;
@@ -3705,6 +3806,20 @@ void main(){
     }
     updateWolf(t, nowMs);
 
+    // ---- 视频调度：当前幕立刻开下；其余按时间轴提前排队，每 2.2s 起一个，开页不再并发抢带宽 ----
+    if (sid === 'scene-shin') vidKick('xiaoxin', true, nowMs);
+    if (sid === 'scene-yang') vidKick('xys', true, nowMs);
+    if (sid === 'scene-film') vidKick('film', true, nowMs);
+    if (sid === 'scene-mid' && t < T.MID0 + 16) vidKick('midnight', true, nowMs);
+    if (sid === 'scene-letter' || sid === 'scene-marquee') vidKick('star', true, nowMs);
+    if (sid === 'scene-outro') { vidKick('midnight', true, nowMs); vidKick('star', true, nowMs); }
+    if (t < T.YANG0) vidKick('xiaoxin', false, nowMs);
+    if (t >= 2 && t < T.WOLF0) vidKick('midnight', false, nowMs);
+    if (t >= 12 && t < T.WOLF0) vidKick('xys', false, nowMs);
+    if (t >= 58 && t < OUTRO_T0) vidKick('star', false, nowMs);
+    if (t >= 118 && t < LETTER_T0) vidKick('film', false, nowMs);
+    pumpVidQueue(nowMs);
+
     // 候场 / 狼堡夜游 时钟
     if (waiting) {
       const s = fmtHMS(-t);
@@ -3788,12 +3903,21 @@ void main(){
           if (ft >= FILM_DUR - 0.1) { if (!vFilm.paused) vFilm.pause(); }
           else if (vFilm.paused && !vFilm.ended) playVideo(vFilm);
         }
-        if (filmCover) filmCover.classList.toggle('hide', ft >= 1.35);
+        if (filmCover) filmCover.classList.toggle('hide', ft >= 1.35 && (vFilm.readyState >= 2 || vFilm.currentTime > 0.03));
         if (filmEndCard) filmEndCard.classList.toggle('show', ft >= FILM_DUR - 2.6);
         if (filmSoundTip) filmSoundTip.classList.toggle('hide', audio.isEnabled());
       } else if (!vFilm.paused) vFilm.pause();
       if (!inFilm && filmEndCard) filmEndCard.classList.remove('show');
     }
+
+    // 缓冲提示（正在等视频数据时给个交代，避免看着像卡死/黑屏）
+    let buffering = false;
+    if (!frozen) {
+      if (sid === 'scene-shin' && xs > 0.05 && xs < XIAOXIN_DUR - 0.1) buffering = vXiaoxin.readyState < 3 && (vXiaoxin.paused || Math.abs(vXiaoxin.currentTime - clamp(xs, 0, XIAOXIN_DUR)) > 1.0);
+      else if (sid === 'scene-yang' && yt > 0.05 && yt < XYS_DUR - 0.1) buffering = vXys.readyState < 3 && (vXys.paused || Math.abs(vXys.currentTime - clamp(yt, 0, XYS_DUR)) > 1.0);
+      else if (sid === 'scene-film') { const ft2 = t - FILM_T0; buffering = ft2 > 0.6 && ft2 < FILM_DUR - 0.1 && vFilm.readyState < 3 && (vFilm.paused || Math.abs(vFilm.currentTime - clamp(ft2, 0, FILM_DUR)) > 1.2); }
+    }
+    if (buffering !== bufShown) { bufShown = buffering; if (bufTip) bufTip.classList.toggle('show', buffering); }
 
     // BGM 母带：狼堡段（164.4–300）让位给狼堡原声 / 零点同步回归；所有原声视频段母带本来就是空白
     const bedAllowed = t >= 0 && !(t >= T.WOLF0 + 0.4 && t < T.MID0 + 0.02) && t < TOTAL + 2.5;
@@ -4141,9 +4265,18 @@ void main(){
       updateUI(time); FX.render(0.0001);
       return;
     }
-    let dt = (nowMs - lastNow) / 1000; lastNow = nowMs;
+    const rawDt = (nowMs - lastNow) / 1000;
+    let dt = rawDt; lastNow = nowMs;
     if (!isFinite(dt) || dt < 0) dt = 0.016;
     const gap = dt > 1.2;
+    // 低帧率自适应：连续 3 秒平均帧耗时 > 26ms 就切到省性能模式（关毛玻璃/混合模式）
+    if (!gap && rawDt > 0 && rawDt < 1.2) {
+      perfAcc += rawDt; perfN++;
+      if (perfAcc >= 3.0) {
+        const avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
+        if (avg > 0.026 && !perfLow) { perfLow = true; document.body.classList.add('perf-low'); }
+      }
+    }
     if (dt > 0.08) dt = 0.08;
     lastDt = dt;
     time = playT0 + (performance.now() - playWall) / 1000;
