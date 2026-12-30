@@ -1823,7 +1823,7 @@ body.perf-low .film-blur{ display:none !important; }
 
   <!-- ===== 狼堡 3D 场景层（桌面 / 平板加载；手机走轻量夜景） ===== -->
   <div id="wolfStage" aria-hidden="true">
-    <iframe id="wolfFrame" data-src="assets_v3/wolf/index.html" title="狼堡奇遇 · 可交互的 3D 狼堡" allow="autoplay; fullscreen" tabindex="-1"></iframe>
+    <iframe id="wolfFrame" data-src="assets_v3/wolf/index_v8.html" title="狼堡奇遇 · 可交互的 3D 狼堡" allow="autoplay; fullscreen" tabindex="-1"></iframe>
   </div>
 
   <!-- ===== 漂浮爱心层 ===== -->
@@ -1873,7 +1873,7 @@ body.perf-low .film-blur{ display:none !important; }
           <li><b>第三幕</b> 狼堡夜游 → 狼堡钟楼 60 秒倒数</li>
           <li><b>零点</b> 2027 烟花 → 4K 动画大电影 → 写给你的信</li>
         </ol>
-        <p class="wait-hint" id="waitHint">候场时可以在狼堡里随便逛逛 · 点画面任意处放一朵烟花 ✦</p>
+        <p class="wait-hint" id="waitHint">候场时可以直接进狼堡逛逛：点发光点互动，抬头点天空放一朵烟花 ✦</p>
         <button class="wt-chip wait-snd" id="waitSndBtn" type="button">♪ 开启狼堡原声</button>
         <div class="wait-preview">
           <button class="wait-pv-btn" id="waitPvBtn" type="button">▶ 现在就看 · 立即开演</button>
@@ -2011,7 +2011,7 @@ body.perf-low .film-blur{ display:none !important; }
           <span class="wt-rem">距 2027 还有 <b id="wtClock">02:00</b></span>
         </div>
         <div class="wt-bottom">
-          <div class="wt-hint" id="wtHint">轻点画面任意处，放一朵烟花 ✦ ｜ 拖动可环看四周</div>
+          <div class="wt-hint" id="wtHint">点发光点互动 · 抬头点天空放一朵烟花 ✦ ｜ 拖动可环看四周</div>
           <div class="wt-chips">
             <button type="button" class="wt-chip" id="wolfSndBtn2">♪ 开启声音</button>
             <button type="button" class="wt-chip" id="wtNextBtn">下一处 ⏭</button>
@@ -2374,7 +2374,7 @@ body.perf-low .film-blur{ display:none !important; }
      ============================================================ */
   const FX = (() => {
     const canvas = document.getElementById('gl');
-    const api = { ok: false, resize() {}, render() {}, clear() {}, shell() {}, burst() {}, launchShape() {}, shapeCount() { return 0; }, launchText() {}, launchChar() {}, busy() { return 0; } };
+    const api = { ok: false, resize() {}, render() {}, clear() {}, shell() {}, burst() {}, launchShape() {}, shapeCount() { return 0; }, launchText() {}, launchChar() {}, busy() { return 0; }, setQuality() {} };
     let gl = null;
     try {
       gl = canvas ? canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance' }) : null;
@@ -3015,8 +3015,29 @@ void main(){
 
     /* ---------- 渲染 ---------- */
     let perfAcc = 0, perfN = 0, perfDone = false, glassTime = 0;
+    let idleOn = false, idleFrames = 0;
     function render(dt) {
       if (!T.histA) return;
+      // 空闲门：没有粒子/火箭/文字形状超过 42 帧（尾焰已衰减完）就整块停渲染并隐藏画布，
+      // 不再每帧空跑 12 道全屏 bloom 合成（视频段/狼堡段把 GPU 全让给视频解码与 3D，稳 60 帧）
+      const empty = !parts.length && !rockets.length && !shapes.length;
+      if (empty) {
+        idleFrames++;
+        if (idleFrames > 42) {
+          if (!idleOn) {
+            idleOn = true;
+            clear();
+            gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+            gl.viewport(0, 0, cw, ch);
+            gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
+            canvas.style.visibility = 'hidden';
+          }
+          return;
+        }
+      } else {
+        idleFrames = 0;
+        if (idleOn) { idleOn = false; canvas.style.visibility = ''; }
+      }
       dt = clamp(dt || 0.016, 0.001, 0.05);
       glassTime += dt;
       step(dt);
@@ -3122,6 +3143,15 @@ void main(){
     api.launchShape = launchShape;
     api.shapeCount = () => shapes.length;
     api.busy = () => parts.length;
+    api.setQuality = (q) => {
+      q = q || {};
+      if (q.histScale != null) Q.histScale = clamp(+q.histScale, 0.4, 1);
+      if (q.dprCap != null) Q.dprCap = clamp(+q.dprCap, 0.6, 2.5);
+      if (q.countMul != null) Q.countMul = clamp(+q.countMul, 0.3, 1.5);
+      maxParts = Math.round(6800 * Math.max(0.3, Q.countMul));
+      perfDone = true;      // 手动定了档位就不再让自适应降档覆盖
+      resize();
+    };
     api.debug = () => ({ shapes: shapes.map(s => ({ n: s.pts.length, age: +s.age.toFixed(2), rel: s.released })), parts: parts.length, masks: Object.keys(maskCache).map(k => k + ":" + maskCache[k].pts.length) });
 
     resize();
@@ -3361,6 +3391,8 @@ void main(){
   let curRem = -3;
   let lastClockStr = '', lastClockLabel = '', lastWaitStr = '', lastWtStr = '', lastTvCapKey = '', lastWtLoc = '', lastWaitMode = '';
   const waitSubEl = $('#waitSub');
+  const waitHintEl = $('#waitHint');
+  let lastWaitHintKey = '';
   let mqIdx = -2;
   let replayShown = false;
   let autoAcc = 0;
@@ -3486,6 +3518,13 @@ void main(){
     ? ((innerWidth < 1024) || params.has('light') || (navigator.connection && navigator.connection.saveData === true))
     : !params.has('hd');
   if (params.has('light')) LIGHT_MEDIA = true;
+  /* v8 流畅档：线上 http 默认「省流轻画质」（用户已同意线上可简化：关毛玻璃/降 FX 分辨率与粒子量/自动烟花略稀疏）；
+     本地 file:// 保持最高画质（4K 原片 + 高清 FX），靠空闲停渲染把 GPU 让给视频与 3D 稳 60 帧 */
+  const FX_LITE = !IS_FILE;
+  if (FX_LITE) {
+    try { document.body.classList.add('perf-low'); } catch (e) {}
+    try { if (FX.setQuality) FX.setQuality({ histScale: 0.68, dprCap: 1.4, countMul: 0.78 }); } catch (e) {}
+  }
   const LIGHT_SRC = {
     xiaoxin: 'assets_v2/video/xiaoxin_reel_720.mp4',
     film: 'assets_v2/video/anime_film_online.mp4',
@@ -3591,7 +3630,7 @@ void main(){
   ];
   const wolf = {
     lite: WOLF_LITE, ready: false, fallback: false, lastUser: -1e9, lastJumpSent: 0,
-    curLoc: -1, tourIdx: -1, wantLoc: null, waitIdx: -1, musicKey: '', pingAt: 0, phaseSent: false, cdKey: '', sleepKey: ''
+    curLoc: -1, tourIdx: -1, wantLoc: null, waitIdx: -1, musicKey: '', pingAt: 0, phaseSent: false, cdKey: '', sleepKey: '', zone: -1
   };
   function wolfSyncCd(t) {
     // 整个狼堡章节都隐藏 iframe 自带 UI，由我们的导演 UI 接管（更干净，倒数时绝无杂物）
@@ -3631,6 +3670,7 @@ void main(){
         wSend('phase', { n: 2 }); wSend('orbit', { on: true });
         wolfSyncCd(time);
         setSndChips();
+        if (typeof time === 'number' && time < 0 && frozenAt == null) setTimeout(() => { try { toast('🏰 狼堡开门了 · 现在就能进去逛 ✦', 4200); } catch (e) {} }, 700);
       }
     } else if (d.type === 'error') {
       if (!wolf.ready) wolf.fallback = true;
@@ -3641,6 +3681,11 @@ void main(){
     } else if (d.type === 'music-blocked') {
       wolf.musicKey = 'blocked';
       setSndChips();
+    } else if (d.type === 'zone') {
+      // v8：狼堡当前区域（室内/户外）——底部提示语跟着切，室内不再提示“抬头放烟花”
+      wolf.zone = d.zone;
+      const el = $('#wtHint');
+      if (el) el.textContent = d.sky ? '点发光点互动 · 抬头点天空放一朵烟花 ✦ ｜ 拖动可环看四周' : '点发光点互动 · 拖动可环看四周 ✦ ｜ 想放烟花，走到露台或大门外抬头点天空';
     }
   });
   let wolfLoadStarted = false, wolfLoadAt = 0, wolfFetchStage = 0;
@@ -3658,10 +3703,10 @@ void main(){
   }
   function updateWolf(t, now) {
     if (wolf.lite) return;
-    // 懒加载：本地=候场立即加载/入场前 30s；线上=候场最后 2 分钟或正片 22s 起才去 CDN 取（不挡开篇视频）
+    // v8 懒加载：候场（t<0）一进来就加载（线上同样立即去 CDN 取，候场厅要能直接进狼堡逛）；
+    // 正片窗口：本地入场前 30s / 线上开篇 22s 起已在后台悄悄备好
     if (!wolfLoadStarted && wolfFrameEl) {
-      const want = IS_FILE ? (t < 0 || (t >= T.WOLF0 - 30 && t < T.MID0 + 2))
-                           : ((t < 0 && t >= -120) || (t >= 22 && t < T.MID0 + 2));
+      const want = t < 0 || (IS_FILE ? (t >= T.WOLF0 - 30 && t < T.MID0 + 2) : (t >= 22 && t < T.MID0 + 2));
       if (want) { wolfLoadStarted = true; wolfLoadAt = now; startWolfLoad(); }
     }
     if (!wolf.ready && now - wolf.pingAt > 600) { wolf.pingAt = now; wSend('ping'); }
@@ -3858,6 +3903,13 @@ void main(){
         lastWaitMode = mode;
         if (waitSubEl) waitSubEl.textContent = (mode === 'free' && t >= GAO_START - 0.5) ? '倒数前卷 · 完整版《告白气球》正在唱，跨过零点自动开演' : '距开场还有 · 到点自动开演，不用刷新';
       }
+      // v8 候场提示：按狼堡加载状态给交代（线上首次拉狼堡要十几秒~一分钟）
+      let hk = 'lite', htxt = '';
+      if (!wolf.lite) {
+        if (wolf.ready && !wolf.fallback) { hk = 'ready'; htxt = '🏰 狼堡已经开门：在画面空白处拖动环看四周、点发光点互动，抬头点天空放烟花 ✦'; }
+        else if (wolfLoadStarted && !wolf.fallback) { hk = 'load'; htxt = '🏰 狼堡正在推门进来…（首次加载约十几秒到一分钟，先看看节目单）'; }
+      }
+      if (hk !== lastWaitHintKey) { lastWaitHintKey = hk; if (htxt && waitHintEl) waitHintEl.textContent = htxt; }
     } else if (t >= T.WOLF0 && t < T.CD0) {
       const s = fmtMS(PRE - t);
       if (s !== lastWtStr) { lastWtStr = s; if (wtClock) wtClock.textContent = s; }
@@ -4089,7 +4141,7 @@ void main(){
     shell(x, y, type, opt);
   }
   function tickAuto(t, dt) {
-    autoAcc += autoRate(t) * dt;
+    autoAcc += autoRate(t) * dt * (FX_LITE ? 0.74 : 1);
     let guard = 0;
     while (autoAcc >= 1 && guard++ < 4) { autoAcc -= 1; spawnRandom(t); }
     if (autoAcc > 3) autoAcc = 3;
@@ -4102,7 +4154,7 @@ void main(){
     FX.clear();
     screenFlash = 0; if (flashEl) flashEl.style.opacity = '0';
     autoAcc = 0; heartAcc = 0;
-    curRem = -3; mqIdx = -2; replayShown = false; lastClockStr = ''; lastClockLabel = ''; lastWaitStr = ''; lastWtStr = ''; lastTvCapKey = ''; lastWtLoc = '';
+    curRem = -3; mqIdx = -2; replayShown = false; lastClockStr = ''; lastClockLabel = ''; lastWaitStr = ''; lastWtStr = ''; lastTvCapKey = ''; lastWtLoc = ''; lastWaitHintKey = '';
     activeSceneId = '';
     $$('.scene').forEach(s => s.classList.remove('active', 'playing', 'ended', 'bridge-on', 'travel-on', 'cd-on'));
     document.body.classList.remove('in-final', 'in-post', 'sky-dim', 'film-mode', 'plate-hero', 'wish-fw', 'late', 'wolf-live');
@@ -4139,7 +4191,7 @@ void main(){
     if (wolfStageEl) wolfStageEl.classList.remove('show');
     if (wolfBgEl) wolfBgEl.classList.remove('show', 'mode-b');
     // 狼堡状态复位
-    wolf.curLoc = -1; wolf.tourIdx = -1; wolf.wantLoc = null; wolf.waitIdx = -1; wolf.lastUser = -1e9; wolf.lastJumpSent = 0;
+    wolf.curLoc = -1; wolf.tourIdx = -1; wolf.wantLoc = null; wolf.waitIdx = -1; wolf.lastUser = -1e9; wolf.lastJumpSent = 0; wolf.zone = -1;
     if (wolf.ready) { wolf.musicKey = ''; wolf.cdKey = ''; wSend('cd', { on: false }); wSend('music', { on: false }); wSend('phase', { n: 2 }); wSend('orbit', { on: true }); }
   }
   function startFree(sec) {
@@ -4310,7 +4362,7 @@ void main(){
       perfAcc += rawDt; perfN++;
       if (perfAcc >= 3.0) {
         const avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
-        if (avg > 0.026 && !perfLow) { perfLow = true; document.body.classList.add('perf-low'); }
+        if (avg > 0.026 && !perfLow && FX_LITE) { perfLow = true; document.body.classList.add('perf-low'); }   // 仅线上自适应降档；本地 file:// 永远保持最高画质
       }
     }
     if (dt > 0.08) dt = 0.08;
