@@ -3888,12 +3888,16 @@ void main(){
     if (sid === 'scene-letter' || sid === 'scene-marquee') vidKick('star', true, nowMs);
     if (sid === 'scene-outro') { vidKick('midnight', true, nowMs); vidKick('star', true, nowMs); }
     // 候场（t<0）就开始按顺序预载：小新 → 启幕烟花 → 喜羊羊 → 星轨 → 大电影；后面的时段同理按“还没过用点”提前排
-    if (t < T.YANG0) vidKick('xiaoxin', false, nowMs);
-    if (t < T.WOLF0) vidKick('midnight', false, nowMs);
-    if (t < T.WHO0) vidKick('xys', false, nowMs);
-    if (t < OUTRO_T0) vidKick('star', false, nowMs);
-    if (t < LETTER_T0) vidKick('film', false, nowMs);
-    pumpVidQueue(nowMs);
+    // v8：候场前段（距零点 >75s）且狼堡还在下——先让狼堡 fetch 独占带宽（不然 19.6MB 要和视频抢，候场要等一分钟才进得去）；狼堡就绪/离零点不足 75s 立即恢复视频预载
+    const wolfFirst = (t < -75) && !wolf.lite && !wolf.ready && !wolf.fallback;
+    if (!wolfFirst) {
+      if (t < T.YANG0) vidKick('xiaoxin', false, nowMs);
+      if (t < T.WOLF0) vidKick('midnight', false, nowMs);
+      if (t < T.WHO0) vidKick('xys', false, nowMs);
+      if (t < OUTRO_T0) vidKick('star', false, nowMs);
+      if (t < LETTER_T0) vidKick('film', false, nowMs);
+      pumpVidQueue(nowMs);
+    }
 
     // 候场 / 狼堡夜游 时钟
     if (waiting) {
