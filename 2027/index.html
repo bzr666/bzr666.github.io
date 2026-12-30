@@ -1789,12 +1789,23 @@ body.perf-low #stage *{ backdrop-filter:none !important; -webkit-backdrop-filter
 body.perf-low #plates video, body.perf-low .bg-img{ mix-blend-mode:normal !important; }
 body.perf-low .film-blur{ display:none !important; }
 
+/* ---------- v9：喜羊羊原声放完 → 画面淡回星空，羊年大吉烟花在夜空里炸开；落款缩到底部做片尾签名 ---------- */
+#scene-yang.ended{ background-color:transparent; }
+#scene-yang.ended .xys-cine{ background-color:transparent; }
+#scene-yang.ended #vXys{ opacity:0; transition:opacity 1.25s ease .1s; }
+#scene-yang.ended .xys-end{
+  justify-content:flex-end; padding:0 6vw 8.5vh;
+  background:linear-gradient(180deg, rgba(3,4,12,0) 0%, rgba(3,4,12,0) 58%, rgba(3,4,12,.58) 100%);
+}
+#scene-yang.ended .xys-end-big{ font-size:clamp(20px, 2.9vmin, 34px); letter-spacing:.2em; color:#ffe9bd; text-shadow:0 2px 16px rgba(0,0,0,.8), 0 0 26px rgba(255,170,70,.32); }
+#scene-yang.ended .xys-end-sub{ margin-top:8px; font-size:clamp(10.5px, 1.15vw, 13px); letter-spacing:.26em; }
+
 </style>
 </head>
 <body>
 <div id="stage">
-  <!-- ===== BGM 母带 v7：前卷 180s + 三首自唱 + 过渡（965s 导演台本混音：t=-177.6 起完整版《告白气球》→ 00:00:30.5 小新开播前唱完；狼堡/原声视频段自动让位） ===== -->
-  <audio id="bgm" src="assets_v3/audio/bgm_master_v7.m4a" preload="auto"></audio>
+  <!-- ===== BGM 母带 v9（787.6s 导演台本混音：前卷完整版《告白气球》→ 小新收尾 → 谁和谁 → 走马灯 → 零点 → 信 → 尾声 → 终章；狼堡/原声视频段自动让位） ===== -->
+  <audio id="bgm" src="assets_v3/audio/bgm_master_v9.m4a" preload="auto"></audio>
 
   <!-- ===== 背景（4K） ===== -->
   <img class="bg-img bg-desktop" src="assets_v2/img/bg-desktop-4k.webp" alt="">
@@ -1882,13 +1893,13 @@ body.perf-low .film-blur{ display:none !important; }
             <button type="button" data-pv="0">从头</button>
             <button type="button" data-pv="29">小新大电视</button>
             <button type="button" data-pv="65">羊村贺岁</button>
-            <button type="button" data-pv="117">谁和谁</button>
-            <button type="button" data-pv="166">狼堡夜游</button>
+            <button type="button" data-pv="119.5">谁和谁</button>
+            <button type="button" data-pv="168">狼堡夜游</button>
             <button type="button" data-pv="242">钟楼倒数</button>
             <button type="button" data-pv="300.2">零点庆典</button>
             <button type="button" data-pv="376">4K 大电影</button>
-            <button type="button" data-pv="660">致 2027 的信</button>
-            <button type="button" data-pv="725">尾声</button>
+            <button type="button" data-pv="660.5">致 2027 的信</button>
+            <button type="button" data-pv="724">尾声</button>
           </div>
           <div class="wait-pv-note">直播时 23:57:02 起候场倒数会自动响起<b>完整版《告白气球》</b>，跨过零点唱到 00:00:30 小新开播前刚好结束 · 预览随时可点，不影响准点直播</div>
         </div>
@@ -2074,7 +2085,7 @@ body.perf-low .film-blur{ display:none !important; }
       </div>
     </section>
 
-    <!-- ===== Act 7 · 2027 动画贺岁大电影 · 4K 满屏 374–657 ===== -->
+    <!-- ===== Act 7 · 2027 动画贺岁大电影 · 4K 满屏 374–658.6 ===== -->
     <section class="scene" id="scene-film">
       <div class="film-cine">
         <div class="film-blur" aria-hidden="true"></div>
@@ -2082,7 +2093,7 @@ body.perf-low .film-blur{ display:none !important; }
         <div class="film-cover" id="filmCover">
           <div class="fc-kicker">2027 贺岁动画大电影</div>
           <div class="fc-title">给 2027 的一封<br>动画情书</div>
-          <div class="fc-meta">4K 满屏 · 4 分 43 秒 · 原声放送</div>
+          <div class="fc-meta">4K 满屏 · 4 分 45 秒 · 原声放送</div>
         </div>
         <div class="film-por-cap" aria-hidden="true">给 2027 的一封动画情书 · 4K 放映中</div>
         <div class="film-cine-bar">
@@ -2096,7 +2107,7 @@ body.perf-low .film-blur{ display:none !important; }
       </div>
     </section>
 
-    <!-- ===== Act 8 · 致 2027 的信 657–721 ===== -->
+    <!-- ===== Act 8 · 致 2027 的信 658.6–722.6 ===== -->
     <section class="scene" id="scene-letter">
       <div class="letter">
         <div class="kicker anim" style="--delay:.3s; --ty:14px">A LETTER FOR 2027</div>
@@ -2116,7 +2127,7 @@ body.perf-low .film-blur{ display:none !important; }
       </div>
     </section>
 
-    <!-- ===== Act 9 · 尾声 721–785 ===== -->
+    <!-- ===== Act 9 · 尾声 722.6–787.6 ===== -->
     <section class="scene" id="scene-outro">
       <div class="outro-inner">
         <div class="kicker anim" style="--delay:.3s; --ty:14px">HAPPY NEW YEAR · 2027</div>
@@ -2132,7 +2143,7 @@ body.perf-low .film-blur{ display:none !important; }
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
           再看一次跨年夜
         </button>
-        <div class="outro-foot anim" style="--delay:2.2s">5 分钟倒数 · 狼堡夜游 · 喜羊羊 3D 贺岁 · 4 分 43 秒 4K 动画大电影 · 全程 13 分 05 秒</div>
+        <div class="outro-foot anim" style="--delay:2.2s">5 分钟倒数 · 狼堡夜游 · 喜羊羊 3D 贺岁 · 4 分 45 秒 4K 动画大电影 · 全程 13 分 08 秒</div>
       </div>
     </section>
 
@@ -2389,6 +2400,9 @@ body.perf-low .film-blur{ display:none !important; }
     const parts = [];
     const rockets = [];
     const shapes = [];
+    // v9：图案/文字烟花每帧亮度增益。曝光累积缓冲对静止粒子会叠加约 31 帧（1/(1-0.968)），
+    // 静止「定格」阶段必须用很小的增益，否则文字会糊成一团过曝白块；成形/散开阶段粒子在动，可用正常亮度拖出光轨。
+    const SH_GAIN = { form: 0.72, hold: 0.022, release: 0.55 };
     const upload = new Float32Array(MAX_DRAW * 7);
 
     let aspect = innerWidth / Math.max(1, innerHeight);
@@ -2751,9 +2765,15 @@ void main(){
     /* ---------- 形状烟花（文字 / 角色） ---------- */
     const maskCache = {};
     function subsample(pts, maxN) {
+      // v9：改为随机抽样（旧版按固定步长抽会跟 2px 采样网格打出摩尔纹，字形发虚/断续）
       if (pts.length <= maxN) return pts;
       const out = new Array(maxN);
-      for (let i = 0; i < maxN; i++) out[i] = pts[Math.floor(i * pts.length / maxN)];
+      const used = new Set();
+      for (let i = 0; i < maxN; i++) {
+        let j;
+        do { j = (Math.random() * pts.length) | 0; } while (used.has(j));
+        used.add(j); out[i] = pts[j];
+      }
       return out;
     }
     function getTextMask(text, c1, c2, fontPxIn) {
@@ -2792,16 +2812,17 @@ void main(){
             if (aAt(x, y) > 90) {
               const edge = aAt(x - dr, y) < 90 || aAt(x + dr, y) < 90 || aAt(x, y - dr) < 90 || aAt(x, y + dr) < 90 ||
                 aAt(x - dd, y - dd) < 90 || aAt(x + dd, y + dd) < 90 || aAt(x - dd, y + dd) < 90 || aAt(x + dd, y - dd) < 90;
-              if (!edge && Math.random() > 0.13) continue;
+              if (!edge && Math.random() > 0.14) continue;
               const ny = (H / 2 - y) / W;
               const t = clamp((ny + 0.3) / 0.6, 0, 1);
               let c = [top[0] + (bot[0] - top[0]) * t, top[1] + (bot[1] - top[1]) * t, top[2] + (bot[2] - top[2]) * t];
               if (Math.random() < 0.1) c = [c[0] * 0.55 + 0.45, c[1] * 0.55 + 0.45, c[2] * 0.55 + 0.45];
-              if (!edge) c = [c[0] * 0.74, c[1] * 0.74, c[2] * 0.74];
+              if (!edge) c = [c[0] * 0.82, c[1] * 0.82, c[2] * 0.82];
               pts.push({
                 nx: (x - W / 2) / W + rand(-0.0008, 0.0008),
                 ny: ny + rand(-0.0008, 0.0008),
-                c, sz: (edge ? rand(2.5, 3.5) : rand(1.7, 2.4)) / W, delay: rand(0, 0.13), phase: rand(TAU)
+                c, sz: (edge ? rand(2.4, 3.1) : rand(1.7, 2.3)) / W, delay: rand(0, 0.13), phase: rand(TAU),
+                inten: edge ? 1.35 : 0.85
               });
             }
           }
@@ -2873,8 +2894,15 @@ void main(){
         pts[i] = {
           tx, ty, rx: tx, ry: ty, vx: 0, vy: 0,
           c: p.c, size: p.sz * scale * (opts.sizeMul || 1),
-          delay: p.delay, phase: p.phase, inten: (p.inten != null ? p.inten : 1.25) * 0.6
+          delay: p.delay, phase: p.phase, inten: (p.inten != null ? p.inten : 1.25) * 0.86
         };
+      }
+      // v9：文字成形的同时先炸开一圈礼花（「烟花 → 文字」的过渡，不发声），字从礼花里聚出来
+      if (opts.bloom !== false) {
+        try {
+          const bx = clamp(x0 / aspect, 0.04, 0.96), by = clamp(1 - y0, 0.06, 0.94);
+          burstAt(bx, by, 'peony', { palette: opts.bloomPal || 'gold', R: opts.bloomR || 0.5, silent: true });
+        } catch (e) {}
       }
       if (shapes.length >= 2) shapes.shift();
       shapes.push({ pts, x: x0, y: y0, age: 0, form: opts.form || 0.52, hold: opts.hold != null ? opts.hold : 2.7, release: opts.release || 1.5, released: false });
@@ -2989,25 +3017,29 @@ void main(){
         const formEnd = s.form, holdEnd = s.form + s.hold;
         const phase = s.age < formEnd ? 0 : (s.age < holdEnd ? 1 : 2);
         for (const p of s.pts) {
-          let px, py, a;
+          let px, py, a, g;
           if (phase === 0) {
             const pr = clamp((s.age - p.delay) / Math.max(0.1, s.form - p.delay * 0.4), 0, 1);
             const e = 1 - Math.pow(1 - pr, 3.5);
             px = s.x + (p.tx - s.x) * e; py = s.y + (p.ty - s.y) * e;
             a = Math.min(1, pr * 1.7 + 0.25);
+            // 飞向目标时亮（拖光轨），临近落位渐暗到静止增益，避免落位瞬间闪白
+            g = SH_GAIN.hold + (SH_GAIN.form - SH_GAIN.hold) * Math.pow(1 - pr, 2.4);
           } else if (phase === 1) {
             const ht = s.age - formEnd;
             px = p.tx + Math.sin(ht * 2 + p.phase) * 0.0015;
             py = p.ty + Math.cos(ht * 1.6 + p.phase * 1.3) * 0.0015;
             a = 0.86 + 0.14 * Math.sin(ht * 6 + p.phase * 3);
+            g = SH_GAIN.hold;
           } else {
             const rt = s.age - holdEnd;
             px = p.rx; py = p.ry;
             a = Math.pow(Math.max(0, 1 - rt / s.release), 1.1);
+            g = SH_GAIN.release;
           }
           if (a <= 0.012) continue;
           const sz = phase === 2 ? p.size * Math.max(0.45, 1 - ((s.age - holdEnd) / s.release) * 0.55) : p.size;
-          put(px, py, sz * 0.66, p.c[0], p.c[1], p.c[2], p.inten * a * (phase === 2 ? 0.85 : 1));
+          put(px, py, sz * 0.66, p.c[0], p.c[1], p.c[2], p.inten * a * g);
         }
       }
       return k;
@@ -3153,6 +3185,7 @@ void main(){
       resize();
     };
     api.debug = () => ({ shapes: shapes.map(s => ({ n: s.pts.length, age: +s.age.toFixed(2), rel: s.released })), parts: parts.length, masks: Object.keys(maskCache).map(k => k + ":" + maskCache[k].pts.length) });
+    api.shapeGain = SH_GAIN;   // 调试：文字/图案烟花各阶段亮度增益（静止/成形/散开）
 
     resize();
     return api;
@@ -3160,21 +3193,23 @@ void main(){
   window.__fx = FX;
 
 /* ============================================================
-     v6 导演时间轴（真实时钟对齐零点 · 785s）
+     v9 导演时间轴（真实时钟对齐零点 · 787.6s）
+     v9：三段原声短片都放到真正的结尾（小新 17.60 / 喜羊羊 46.10 / 大电影 284.60），
+         每段原声放完留 ~3s 缓冲再进下一段音乐；三首自唱混音重排，填掉旧版 6 处空窗。
      ============================================================ */
   const ZERO_MS = Date.UTC(2026, 11, 31, 16, 0, 0);   // 2027-01-01 00:00:00 UTC+8
   const PREv = 300;                                    // 23:55:00 开演
   const T = {
-    OPEN0: 0, SHIN0: 28, YANG0: 64, WHO0: 116, MQ0: 146, WOLF0: 164,
+    OPEN0: 0, SHIN0: 28, YANG0: 64, WHO0: 118.8, MQ0: 148.8, WOLF0: 166.8,
     WOLF_BRIDGE_END: 171.5, CD0: 240, MID0: 300,
-    FILM0: 374, LETTER0: 657, OUTRO0: 721, TOTAL: 785
+    FILM0: 374, LETTER0: 658.6, OUTRO0: 722.6, TOTAL: 787.6
   };
   const PRE = PREv;
-  const XIAOXIN_T0 = 30.5, XIAOXIN_DUR = 16.18;        // 小新：草地「新年快乐」→ 完整最后一句
-  const XYS_T0 = 66.5, XYS_DUR = 43.2;                 // 喜羊羊 3D 贺岁正片
-  const FILM_T0 = T.FILM0, FILM_DUR = 283.0, FILM_T1 = T.LETTER0;
+  const XIAOXIN_T0 = 30.5, XIAOXIN_DUR = 17.60;        // 小新：草地「新年快乐」→ 最后一句原声说完（尾帧定格 1.32s 补全「…多多指教了哦」）
+  const XYS_T0 = 66.5, XYS_DUR = 46.10;                // 喜羊羊 3D 贺岁正片（含 2027 群像 + 剪彩团花收尾）
+  const FILM_T0 = T.FILM0, FILM_DUR = 284.60, FILM_T1 = T.LETTER0;   // 4K 大电影：含片尾「新年快乐」群像卡与渐隐
   const LETTER_T0 = T.LETTER0, OUTRO_T0 = T.OUTRO0, TOTAL = T.TOTAL;
-  const WISH_FW_T = 739.0, WISH_FW_HOLD = 2.9;
+  const WISH_FW_T = OUTRO_T0 + 18.0, WISH_FW_HOLD = 2.9;            // 尾声 +18s 放愿望烟花（= 740.6）
   /* v7：完整版《告白气球》——起点 30.5 − 208.1 = −177.6（倒数最后 2:57 起唱），00:00 启幕后继续，
      正好在 00:00:30.5 小新大电视短片开播的瞬间唱完；BGM 母带前卷 180s（母带位置 = t + BGM_OFF） */
   const GAO_START = -177.6;
@@ -3204,36 +3239,36 @@ void main(){
 
   /* ---- Act 1 · 蜡笔小新 大电视 28–64 ---- */
   onAt(28.7, () => { shell(0.16, 0.26, 'chrysanthemum', { palette: 'gold', R: 0.88, dur: 0.8 }); shell(0.84, 0.25, 'chrysanthemum', { palette: 'peach', R: 0.86, dur: 0.86 }); });
-  onAt(47.5, () => { shell(0.5, 0.24, 'heart', { palette: 'peach', R: 0.95 }); });
-  onAt(52.2, () => { shell(0.22, 0.26, 'chrysanthemum', { palette: 'gold', R: 0.9 }); shell(0.78, 0.25, 'willow', { palette: 'champagne', R: 0.92 }); });
-  onAt(56.8, () => { shell(0.3, 0.24, 'peony', { palette: 'rose', R: 0.95 }); shell(0.7, 0.24, 'peony', { palette: 'gold', R: 0.95 }); });
-  onAt(60.8, () => { shell(0.5, 0.25, 'heart', { palette: 'peach', R: 0.95 }); });
-  onAt(62.8, () => { shell(0.5, 0.22, 'double', { palette: 'gold', palette2: 'peach', R: 0.95 }); });
+  onAt(49.4, () => { shell(0.5, 0.24, 'heart', { palette: 'peach', R: 0.95 }); });     // 小新放完（48.1）· 3s 缓冲里先落一朵爱心
+  onAt(53.2, () => { shell(0.22, 0.26, 'chrysanthemum', { palette: 'gold', R: 0.9 }); shell(0.78, 0.25, 'willow', { palette: 'champagne', R: 0.92 }); });
+  onAt(57.0, () => { shell(0.3, 0.24, 'peony', { palette: 'rose', R: 0.95 }); shell(0.7, 0.24, 'peony', { palette: 'gold', R: 0.95 }); });
+  onAt(60.4, () => { shell(0.5, 0.25, 'heart', { palette: 'peach', R: 0.95 }); });
+  onAt(62.6, () => { shell(0.5, 0.22, 'double', { palette: 'gold', palette2: 'peach', R: 0.95 }); });
 
-  /* ---- Act 2 · 喜羊羊 3D 羊村贺岁 64–116 ---- */
+  /* ---- Act 2 · 喜羊羊 3D 羊村贺岁 64–118.8 ---- */
   onAt(64.6, () => { shell(0.18, 0.3, 'chrysanthemum', { palette: 'gold', R: 0.95 }); shell(0.82, 0.28, 'chrysanthemum', { palette: 'red', R: 0.92 }); });
-  onAt(110.25, () => { nowBurst(0.5, 0.3, 'peony', { palette: 'gold', R: 1.1 }); nowBurst(0.2, 0.3, 'peony', { palette: 'red', R: 1.0 }); nowBurst(0.8, 0.3, 'peony', { palette: 'gold', R: 1.0 }); });
-  onAt(111.3, () => { fireTextShape('羊年大吉', '#fff2b0', '#ff9a3c', { xn: 0.5, yTop: PT() ? 0.3 : 0.33, wFrac: PT() ? 0.7 : 0.46, hold: 2.4, maxPts: 1100 }); });
-  onAt(115.1, () => { nowBurst(0.5, 0.24, 'double', { palette: 'gold', palette2: 'emerald', R: 0.98 }); });
-  onAt(115.5, () => { nowBurst(0.28, 0.3, 'peony', { palette: 'red', R: 0.9 }); nowBurst(0.72, 0.3, 'peony', { palette: 'gold', R: 0.9 }); });
+  onAt(113.4, () => { nowBurst(0.5, 0.3, 'peony', { palette: 'gold', R: 1.1 }); nowBurst(0.2, 0.3, 'peony', { palette: 'red', R: 1.0 }); nowBurst(0.8, 0.3, 'peony', { palette: 'gold', R: 1.0 }); });   // 喜羊羊放完（112.6）· 0.8s 后炸开
+  onAt(114.2, () => { fireTextShape('羊年大吉', '#fff2b0', '#ff9a3c', { xn: 0.5, yTop: PT() ? 0.3 : 0.33, wFrac: PT() ? 0.7 : 0.46, hold: 2.4, maxPts: 1700 }); });
+  onAt(117.4, () => { nowBurst(0.5, 0.24, 'double', { palette: 'gold', palette2: 'emerald', R: 0.98 }); });
+  onAt(117.8, () => { nowBurst(0.28, 0.3, 'peony', { palette: 'red', R: 0.9 }); nowBurst(0.72, 0.3, 'peony', { palette: 'gold', R: 0.9 }); });
 
-  /* ---- Act 3 · 谁和谁一起跨年 116–146 ---- */
-  onAt(116.3, () => { shell(0.5, 0.24, 'ring', { palette: 'gold', R: 0.95 }); });
-  onAt(118.5, () => { shell(0.18, 0.3, 'heart', { palette: 'pink', R: 0.75 }); shell(0.82, 0.3, 'heart', { palette: 'rose', R: 0.75 }); });
-  onAt(120.5, () => { shell(0.5, 0.26, 'heart', { palette: 'pink', R: 1.05 }); });
-  onAt(127.5, () => { shell(0.3, 0.25, 'chrysanthemum', { palette: 'champagne', R: 0.9 }); shell(0.7, 0.25, 'chrysanthemum', { palette: 'pink', R: 0.9 }); });
-  onAt(133.0, () => { shell(0.5, 0.26, 'double', { palette: 'rose', palette2: 'gold', R: 1.0 }); });
-  onAt(138.5, () => { shell(0.32, 0.28, 'heart', { palette: 'pink', R: 0.8 }); shell(0.68, 0.28, 'heart', { palette: 'red', R: 0.7 }); });
-  onAt(142.5, () => { shell(0.5, 0.22, 'willow', { palette: 'champagne', R: 1.0 }); });
+  /* ---- Act 3 · 谁和谁一起跨年 118.8–148.8 ---- */
+  onAt(119.1, () => { shell(0.5, 0.24, 'ring', { palette: 'gold', R: 0.95 }); });
+  onAt(121.3, () => { shell(0.18, 0.3, 'heart', { palette: 'pink', R: 0.75 }); shell(0.82, 0.3, 'heart', { palette: 'rose', R: 0.75 }); });
+  onAt(123.3, () => { shell(0.5, 0.26, 'heart', { palette: 'pink', R: 1.05 }); });
+  onAt(130.3, () => { shell(0.3, 0.25, 'chrysanthemum', { palette: 'champagne', R: 0.9 }); shell(0.7, 0.25, 'chrysanthemum', { palette: 'pink', R: 0.9 }); });
+  onAt(135.8, () => { shell(0.5, 0.26, 'double', { palette: 'rose', palette2: 'gold', R: 1.0 }); });
+  onAt(141.3, () => { shell(0.32, 0.28, 'heart', { palette: 'pink', R: 0.8 }); shell(0.68, 0.28, 'heart', { palette: 'red', R: 0.7 }); });
+  onAt(145.3, () => { shell(0.5, 0.22, 'willow', { palette: 'champagne', R: 1.0 }); });
 
-  /* ---- Act 4 · 2026 走马灯 146–164 ---- */
-  onAt(146.6, () => { shell(0.25, 0.25, 'peony', { palette: 'ice', R: 0.92 }); shell(0.75, 0.25, 'peony', { palette: 'cyan', R: 0.92 }); });
-  onAt(150.0, () => { shell(0.5, 0.23, 'chrysanthemum', { palette: 'ice', R: 0.95 }); });
-  onAt(154.0, () => { shell(0.32, 0.25, 'double', { palette: 'cyan', palette2: 'ice', R: 0.98 }); });
-  onAt(158.0, () => { shell(0.5, 0.22, 'chrysanthemum', { palette: 'gold', R: 1.02 }); });
-  onAt(161.0, () => { shell(0.3, 0.24, 'double', { palette: 'gold', palette2: 'champagne', R: 0.95 }); shell(0.7, 0.24, 'ring', { palette: 'cyan', R: 0.9 }); });
+  /* ---- Act 4 · 2026 走马灯 148.8–166.8 ---- */
+  onAt(149.4, () => { shell(0.25, 0.25, 'peony', { palette: 'ice', R: 0.92 }); shell(0.75, 0.25, 'peony', { palette: 'cyan', R: 0.92 }); });
+  onAt(152.8, () => { shell(0.5, 0.23, 'chrysanthemum', { palette: 'ice', R: 0.95 }); });
+  onAt(156.8, () => { shell(0.32, 0.25, 'double', { palette: 'cyan', palette2: 'ice', R: 0.98 }); });
+  onAt(160.8, () => { shell(0.5, 0.22, 'chrysanthemum', { palette: 'gold', R: 1.02 }); });
+  onAt(163.8, () => { shell(0.3, 0.24, 'double', { palette: 'gold', palette2: 'champagne', R: 0.95 }); shell(0.7, 0.24, 'ring', { palette: 'cyan', R: 0.9 }); });
 
-  /* ---- Act 5 · 狼堡夜游 + 钟楼倒数 164–300（烟花在狼堡 iframe 内 / 轻量夜景走父层 FX） ---- */
+  /* ---- Act 5 · 狼堡夜游 + 钟楼倒数 166.8–300（烟花在狼堡 iframe 内 / 轻量夜景走父层 FX） ---- */
   const WOLF_CELEBS = [
     [172.5, 2, 0.78], [180.8, 2, 0.78], [189.3, 2, 0.8], [197.8, 2, 0.8],
     [206.3, 2, 0.8], [214.8, 2, 0.82], [223.3, 2, 0.85], [231.8, 2, 0.88],
@@ -3264,47 +3299,48 @@ void main(){
   onAt(308.5, () => { shell(0.5, 0.2, 'crackle', { palette: 'gold', R: 1.2 }); });
   onAt(311.0, () => { shell(0.2, 0.24, 'palm', { palette: 'gold', R: 1.0 }); shell(0.8, 0.24, 'palm', { palette: 'champagne', R: 1.0 }); });
   onAt(313.6, () => { shell(0.4, 0.2, 'ring', { palette: 'cyan', R: 0.95 }); shell(0.6, 0.2, 'ring', { palette: 'rose', R: 0.95 }); });
-  onAt(316.4, () => { fireTextShape('2027', '#fff3c0', '#ff8a28', { xn: 0.5, yTop: PT() ? 0.31 : 0.33, wFrac: PT() ? 0.8 : 0.56, hold: 2.7, maxPts: 960 }); });
-  onAt(324.4, () => { fireTextShape('新年快乐', '#ffe98a', '#ff4454', { xn: 0.5, yTop: PT() ? 0.32 : 0.34, wFrac: PT() ? 0.88 : 0.62, hold: 2.7, maxPts: 1250 }); });
+  onAt(316.4, () => { fireTextShape('2027', '#fff3c0', '#ff8a28', { xn: 0.5, yTop: PT() ? 0.31 : 0.33, wFrac: PT() ? 0.8 : 0.56, hold: 2.7, maxPts: 1500 }); });
+  onAt(324.4, () => { fireTextShape('新年快乐', '#ffe98a', '#ff4454', { xn: 0.5, yTop: PT() ? 0.32 : 0.34, wFrac: PT() ? 0.88 : 0.62, hold: 2.7, maxPts: 1900 }); });
   onAt(332.6, () => { nowBurst(0.5, 0.32, 'heart', { palette: 'pink', R: 1.35 }); nowBurst(0.5, 0.32, 'ring', { palette: 'gold', R: 1.05, tilt: 0.32 }); });
   onAt(339.0, () => { shell(0.25, 0.22, 'palm', { palette: 'gold', R: 1.05 }); shell(0.75, 0.22, 'palm', { palette: 'champagne', R: 1.0 }); });
-  onAt(342.5, () => { fireTextShape('陈盈盈', '#ffe4f1', '#ff5fa5', { xn: 0.5, yTop: PT() ? 0.3 : 0.32, wFrac: PT() ? 0.62 : 0.34, hold: 2.4, maxPts: 900 }); });
-  onAt(350.8, () => { fireTextShape('卞子睿', '#fff0cc', '#ffa63a', { xn: 0.5, yTop: PT() ? 0.3 : 0.32, wFrac: PT() ? 0.62 : 0.34, hold: 2.4, maxPts: 900 }); });
+  onAt(342.5, () => { fireTextShape('陈盈盈', '#ffe4f1', '#ff5fa5', { xn: 0.5, yTop: PT() ? 0.3 : 0.32, wFrac: PT() ? 0.62 : 0.34, hold: 2.4, maxPts: 1350 }); });
+  onAt(350.8, () => { fireTextShape('卞子睿', '#fff0cc', '#ffa63a', { xn: 0.5, yTop: PT() ? 0.3 : 0.32, wFrac: PT() ? 0.62 : 0.34, hold: 2.4, maxPts: 1350 }); });
   onAt(358.6, () => { nowBurst(0.5, 0.24, 'double', { palette: 'gold', palette2: 'rose', R: 1.12 }); shell(0.25, 0.24, 'willow', { palette: 'gold', R: 0.95 }); shell(0.75, 0.24, 'willow', { palette: 'champagne', R: 0.95 }); });
   onAt(362.4, () => { nowBurst(0.5, 0.3, 'heart', { palette: 'rose', R: 1.25 }); });
   onAt(366.5, () => { shell(0.3, 0.22, 'chrysanthemum', { palette: 'gold', R: 0.98 }); shell(0.7, 0.22, 'chrysanthemum', { palette: 'cyan', R: 0.95 }); shell(0.5, 0.26, 'double', { palette: 'gold', palette2: 'violet', R: 1.0 }); });
   onAt(370.2, () => { shell(0.5, 0.22, 'willow', { palette: 'champagne', R: 1.05 }); shell(0.24, 0.26, 'palm', { palette: 'gold', R: 0.95 }); shell(0.76, 0.26, 'palm', { palette: 'rose', R: 0.95 }); });
 
-  /* ---- Act 8 · 致 2027 的信 657–721 ---- */
-  onAt(658.5, () => { shell(0.5, 0.34, 'heart', { palette: 'pink', R: 1.05 }); });
-  onAt(660.8, () => { shell(0.22, 0.28, 'chrysanthemum', { palette: 'rose', R: 0.9 }); shell(0.78, 0.28, 'chrysanthemum', { palette: 'champagne', R: 0.9 }); });
-  onAt(666.4, () => { fireTextShape('卞子睿', '#ffe4f1', '#ff5fa5', { xn: 0.5, yTop: PT() ? 0.115 : 0.155, wFrac: PT() ? 0.56 : 0.28, hold: 2.5, maxPts: 800 }); });
-  onAt(675.4, () => { fireTextShape('陈盈盈', '#fff0cc', '#ffa63a', { xn: 0.5, yTop: PT() ? 0.115 : 0.155, wFrac: PT() ? 0.56 : 0.28, hold: 2.5, maxPts: 800 }); });
-  onAt(684.0, () => { shell(0.28, 0.28, 'heart', { palette: 'pink', R: 0.95 }); shell(0.72, 0.28, 'heart', { palette: 'rose', R: 0.95 }); nowBurst(0.5, 0.34, 'heart', { palette: 'pink', R: 1.1 }); });
-  onAt(691.0, () => { nowBurst(0.5, 0.34, 'heart', { palette: 'rose', R: 1.4 }); });
-  onAt(697.0, () => { nowBurst(0.5, 0.3, 'double', { palette: 'pink', palette2: 'champagne', R: 1.08 }); shell(0.2, 0.24, 'willow', { palette: 'gold', R: 0.95 }); shell(0.8, 0.24, 'willow', { palette: 'gold', R: 0.95 }); });
-  onAt(704.5, () => { shell(0.35, 0.28, 'heart', { palette: 'pink', R: 0.85 }); shell(0.65, 0.28, 'heart', { palette: 'peach', R: 0.85 }); });
-  onAt(711.0, () => { shell(0.5, 0.24, 'willow', { palette: 'champagne', R: 1.05 }); shell(0.28, 0.26, 'chrysanthemum', { palette: 'rose', R: 0.9 }); shell(0.72, 0.26, 'chrysanthemum', { palette: 'gold', R: 0.9 }); });
-  onAt(716.6, () => { nowBurst(0.5, 0.31, 'heart', { palette: 'pink', R: 1.3 }); shell(0.5, 0.22, 'double', { palette: 'gold', palette2: 'rose', R: 1.05 }); });
+  /* ---- Act 8 · 致 2027 的信 658.6–722.6 ---- */
+  onAt(660.1, () => { shell(0.5, 0.34, 'heart', { palette: 'pink', R: 1.05 }); });
+  onAt(662.4, () => { shell(0.22, 0.28, 'chrysanthemum', { palette: 'rose', R: 0.9 }); shell(0.78, 0.28, 'chrysanthemum', { palette: 'champagne', R: 0.9 }); });
+  onAt(668.0, () => { fireTextShape('卞子睿', '#ffe4f1', '#ff5fa5', { xn: 0.5, yTop: PT() ? 0.115 : 0.155, wFrac: PT() ? 0.56 : 0.28, hold: 2.5, maxPts: 1150 }); });
+  onAt(677.0, () => { fireTextShape('陈盈盈', '#fff0cc', '#ffa63a', { xn: 0.5, yTop: PT() ? 0.115 : 0.155, wFrac: PT() ? 0.56 : 0.28, hold: 2.5, maxPts: 1150 }); });
+  onAt(685.6, () => { shell(0.28, 0.28, 'heart', { palette: 'pink', R: 0.95 }); shell(0.72, 0.28, 'heart', { palette: 'rose', R: 0.95 }); nowBurst(0.5, 0.34, 'heart', { palette: 'pink', R: 1.1 }); });
+  onAt(692.6, () => { nowBurst(0.5, 0.34, 'heart', { palette: 'rose', R: 1.4 }); });
+  onAt(698.6, () => { nowBurst(0.5, 0.3, 'double', { palette: 'pink', palette2: 'champagne', R: 1.08 }); shell(0.2, 0.24, 'willow', { palette: 'gold', R: 0.95 }); shell(0.8, 0.24, 'willow', { palette: 'gold', R: 0.95 }); });
+  onAt(706.1, () => { shell(0.35, 0.28, 'heart', { palette: 'pink', R: 0.85 }); shell(0.65, 0.28, 'heart', { palette: 'peach', R: 0.85 }); });
+  onAt(712.6, () => { shell(0.5, 0.24, 'willow', { palette: 'champagne', R: 1.05 }); shell(0.28, 0.26, 'chrysanthemum', { palette: 'rose', R: 0.9 }); shell(0.72, 0.26, 'chrysanthemum', { palette: 'gold', R: 0.9 }); });
+  onAt(718.2, () => { nowBurst(0.5, 0.31, 'heart', { palette: 'pink', R: 1.3 }); shell(0.5, 0.22, 'double', { palette: 'gold', palette2: 'rose', R: 1.05 }); });
 
-  /* ---- Act 9 · 尾声 721–785 ---- */
-  onAt(721.6, () => { shell(0.3, 0.26, 'chrysanthemum', { palette: 'gold', R: 1.0 }); shell(0.7, 0.26, 'chrysanthemum', { palette: 'champagne', R: 1.0 }); });
-  onAt(726.0, () => { shell(0.5, 0.22, 'willow', { palette: 'gold', R: 1.05 }); });
-  onAt(732.0, () => { nowBurst(0.5, 0.34, 'heart', { palette: 'pink', R: 1.35 }); shell(0.25, 0.25, 'willow', { palette: 'gold', R: 0.9 }); shell(0.75, 0.25, 'willow', { palette: 'gold', R: 0.9 }); });
+  /* ---- Act 9 · 尾声 722.6–787.6 ---- */
+  onAt(723.2, () => { shell(0.3, 0.26, 'chrysanthemum', { palette: 'gold', R: 1.0 }); shell(0.7, 0.26, 'chrysanthemum', { palette: 'champagne', R: 1.0 }); });
+  onAt(727.6, () => { shell(0.5, 0.22, 'willow', { palette: 'gold', R: 1.05 }); });
+  onAt(733.6, () => { nowBurst(0.5, 0.34, 'heart', { palette: 'pink', R: 1.35 }); shell(0.25, 0.25, 'willow', { palette: 'gold', R: 0.9 }); shell(0.75, 0.25, 'willow', { palette: 'gold', R: 0.9 }); });
   onAt(WISH_FW_T, () => { fireWishShape(); });
-  onAt(746.5, () => { shell(0.22, 0.26, 'ring', { palette: 'gold', R: 0.9 }); shell(0.78, 0.26, 'ring', { palette: 'rose', R: 0.9 }); });
-  onAt(752.0, () => { shell(0.5, 0.24, 'willow', { palette: 'champagne', R: 1.05 }); shell(0.3, 0.22, 'peony', { palette: 'gold', R: 0.8 }); shell(0.7, 0.22, 'peony', { palette: 'pink', R: 0.8 }); });
-  onAt(758.5, () => { nowBurst(0.5, 0.3, 'double', { palette: 'gold', palette2: 'rose', R: 1.1 }); });
-  onAt(764.5, () => { nowBurst(0.5, 0.31, 'heart', { palette: 'rose', R: 1.25 }); });
-  onAt(770.5, () => { shell(0.25, 0.24, 'willow', { palette: 'gold', R: 0.95 }); shell(0.75, 0.24, 'willow', { palette: 'gold', R: 0.95 }); });
-  onAt(776.5, () => { shell(0.3, 0.24, 'chrysanthemum', { palette: 'gold', R: 0.9 }); shell(0.7, 0.24, 'chrysanthemum', { palette: 'champagne', R: 0.9 }); });
-  onAt(781.0, () => { shell(0.5, 0.2, 'willow', { palette: 'gold', R: 0.9 }); });
+  onAt(748.1, () => { shell(0.22, 0.26, 'ring', { palette: 'gold', R: 0.9 }); shell(0.78, 0.26, 'ring', { palette: 'rose', R: 0.9 }); });
+  onAt(753.6, () => { shell(0.5, 0.24, 'willow', { palette: 'champagne', R: 1.05 }); shell(0.3, 0.22, 'peony', { palette: 'gold', R: 0.8 }); shell(0.7, 0.22, 'peony', { palette: 'pink', R: 0.8 }); });
+  onAt(760.1, () => { nowBurst(0.5, 0.3, 'double', { palette: 'gold', palette2: 'rose', R: 1.1 }); });
+  onAt(766.1, () => { nowBurst(0.5, 0.31, 'heart', { palette: 'rose', R: 1.25 }); });
+  onAt(772.1, () => { shell(0.25, 0.24, 'willow', { palette: 'gold', R: 0.95 }); shell(0.75, 0.24, 'willow', { palette: 'gold', R: 0.95 }); });
+  onAt(778.1, () => { shell(0.3, 0.24, 'chrysanthemum', { palette: 'gold', R: 0.9 }); shell(0.7, 0.24, 'chrysanthemum', { palette: 'champagne', R: 0.9 }); });
+  onAt(782.1, () => { shell(0.5, 0.2, 'willow', { palette: 'gold', R: 0.9 }); });
+  onAt(784.6, () => { shell(0.3, 0.26, 'heart', { palette: 'pink', R: 0.8 }); shell(0.7, 0.26, 'heart', { palette: 'rose', R: 0.8 }); });
   events.sort((a, b) => a.t - b.t);
 
   // 文字 / 图案 / 原声片段期间的静默窗口（保证画面清晰）
   const QUIET_WINDOWS = [
-    [315.2, 322.8], [323.2, 330.8], [342.0, 348.8], [350.4, 357.8], [110.4, 115.2],
-    [665.8, 672.2], [674.8, 681.2],
+    [315.2, 322.8], [323.2, 330.8], [342.0, 348.8], [350.4, 357.8], [113.1, 118.7],
+    [667.4, 674.0], [676.4, 683.0],
     [WISH_FW_T - 1.6, WISH_FW_T + WISH_FW_HOLD + 1.6]
   ];
 
@@ -3480,7 +3516,7 @@ void main(){
     const wFrac = portrait ? Math.min(0.92, 0.3 + 0.112 * n) : Math.min(0.76, 0.2 + 0.09 * n);
     fireTextShape(txt, '#fff0d2', '#ffb24d', {
       xn: 0.5, yTop: portrait ? 0.28 : 0.3, wFrac, fontPx,
-      hold: WISH_FW_HOLD, maxPts: Math.min(1750, 620 + n * 165)
+      hold: WISH_FW_HOLD, maxPts: Math.min(2500, 900 + n * 220)
     });
   }
 
@@ -3607,7 +3643,7 @@ void main(){
     else if (t >= 300 && t < 314.6) setDesiredPlate('midnight', { key: 'mid', off: 0, op: 0.96, hero: true });
     else if (t >= 335.4 && t < 339.2) setDesiredPlate('midnight', { key: 'palm', off: 8.2, op: 0.86, hero: true });
     else if (t >= OUTRO_T0 && t < WISH_FW_T - 1.2) setDesiredPlate('midnight', { key: 'outro', off: 0, op: 0.92, hero: true });
-    else if (t >= WISH_FW_T + WISH_FW_HOLD + 1.9 && t < 772) setDesiredPlate('midnight', { key: 'outro2', off: 2.0, op: 0.9, hero: true });
+    else if (t >= WISH_FW_T + WISH_FW_HOLD + 1.9 && t < OUTRO_T0 + 53) setDesiredPlate('midnight', { key: 'outro2', off: 2.0, op: 0.9, hero: true });
     else setDesiredPlate('midnight', null);
 
     if (t >= T.MQ0 && t < T.WOLF0) setDesiredPlate('star', { key: 'pre', off: 0, op: 0.3 });
@@ -4017,7 +4053,7 @@ void main(){
     }
     if (buffering !== bufShown) { bufShown = buffering; if (bufTip) bufTip.classList.toggle('show', buffering); }
 
-    // BGM 母带 v7：从倒数最后 2:57（t=-177.6 完整版《告白气球》）开始；狼堡段（164.4–300）让位给狼堡原声；所有原声视频段母带本来就是空白
+    // BGM 母带 v9（787.6s 导演台本混音）：倒数最后 2:57（t=-177.6 完整版《告白气球》）起；狼堡段（166.8–300）让位给狼堡原声；所有原声视频段母带本来就是空白
     const bedAllowed = t >= GAO_START - 0.08 && !(t >= T.WOLF0 + 0.4 && t < T.MID0 + 0.02) && t < TOTAL + 2.5;
     audio.bed(bedAllowed, 0.78);
     audio.bedSetT(t + BGM_OFF);
@@ -4117,8 +4153,8 @@ void main(){
     if (t < T.FILM0) return 1.7;
     if (t < T.LETTER0) return 0;
     if (t < T.OUTRO0) return 0.92;
-    if (t < 758) return 0.62;
-    if (t < 772) return 0.46;
+    if (t < OUTRO_T0 + 37) return 0.62;
+    if (t < OUTRO_T0 + 51) return 0.46;
     return 0.32;
   }
   function autoPalette(t) {
