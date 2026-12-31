@@ -3,9 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <base href="https://gcore.jsdelivr.net/gh/bzr666/bzr666.github.io@main/2027/">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080b22">
 <title>2027 跨年之夜 · 卞子睿 &amp; 陈盈盈</title>
+<meta name="description" content="2027 跨年之夜 · 星河剧场：卞子睿与陈盈盈的跨年礼物 —— 电影式倒数、狼堡夜游、4K 动画大电影，零点烟花准时绽放。">
+<meta property="og:title" content="2027 跨年之夜 · 卞子睿 &amp; 陈盈盈">
+<meta property="og:description" content="电影式跨年倒数 · 狼堡夜游 · 4K 动画大电影 · 零点烟花准时绽放">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080b22'/%3E%3Ccircle cx='32' cy='24' r='4' fill='%23ffd98a'/%3E%3Cpath d='M32 12v-6M32 42v-6M20 24h-6M50 24h-6M23 15l-4-4M45 37l-4-4M41 15l4-4M19 37l4-4' stroke='%23ffd98a' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@500;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600&display=swap">
 <style>
 /* ============================================================
@@ -1240,10 +1245,12 @@ body.wish-fw #replayBtn{ pointer-events:none; }
 /* ---------- 狼堡 3D 舞台（桌面 / 平板） ---------- */
 #wolfStage{
   position:absolute; inset:0; z-index:3; background:#07080f; overflow:hidden;
-  opacity:0; visibility:hidden;
-  transition:opacity 1.3s ease, visibility 0s linear 1.3s;
+  /* v10-A2：不用 visibility:hidden —— 独立进程(sandbox)的 iframe 一旦被判定不可见，rAF 会被节流导致狼堡永远初始化不完；
+     改成 opacity:0 + pointer-events:none 覆盖：看不见也点不到，但浏览器仍让它跑完初始化，一 ready 再淡入 */
+  opacity:0; pointer-events:none;
+  transition:opacity 1.3s ease;
 }
-#wolfStage.show{ opacity:1; visibility:visible; transition:opacity 1.3s ease, visibility 0s; }
+#wolfStage.show{ opacity:1; pointer-events:auto; }
 #wolfStage iframe{ width:100%; height:100%; border:0; display:block; background:#12141c; }
 body.wolf-live .bg-img, body.wolf-live #plates{ opacity:0 !important; }
 body.wolf-live #hud{ opacity:0; transform:translateY(-8px); pointer-events:none; transition:opacity .6s ease, transform .6s ease; }
@@ -1800,30 +1807,49 @@ body.perf-low .film-blur{ display:none !important; }
 #scene-yang.ended .xys-end-big{ font-size:clamp(20px, 2.9vmin, 34px); letter-spacing:.2em; color:#ffe9bd; text-shadow:0 2px 16px rgba(0,0,0,.8), 0 0 26px rgba(255,170,70,.32); }
 #scene-yang.ended .xys-end-sub{ margin-top:8px; font-size:clamp(10.5px, 1.15vw, 13px); letter-spacing:.26em; }
 
+/* ============================================================
+   v10 · 修复补丁（B5 两按钮 / B11 电影原声 chip / C7 手机预览按钮换行）
+   ============================================================ */
+.wait-pv-main{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.wait-stay-btn{
+  display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-family:inherit; font-weight:700;
+  font-size:clamp(12px, 1.05vw, 13.5px); letter-spacing:.06em; color:#ffe9c0; padding:9px 18px; border-radius:999px;
+  background:rgba(12,13,34,.62); border:1px solid rgba(255,214,140,.55);
+  transition:transform .2s ease, background .2s ease, border-color .2s ease;
+}
+.wait-stay-btn:hover{ background:rgba(255,214,140,.18); border-color:#ffe9bd; color:#fff6e6; }
+.wait-stay-btn[hidden]{ display:none; }
+.film-cine-tools .wt-chip.film-snd{ font-size:12px; padding:7px 14px; }
+@media (max-width: 760px){
+  .wait-pv-main{ width:100%; }
+  .wait-pv-main .wait-pv-btn, .wait-pv-main .wait-stay-btn{ width:100%; justify-content:center; }
+  .wait-pv-row{ flex-wrap:wrap !important; overflow-x:visible !important; margin-left:0 !important; margin-right:0 !important; padding:0 !important; }
+  .wait-pv-row button{ flex:0 1 auto; }
+}
+
 </style>
 </head>
 <body>
 <div id="stage">
+  <noscript><div style="position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#050714;color:#ffe9c0;font:600 16px/1.9 'Noto Sans SC',sans-serif;text-align:center;padding:24px">2027 跨年之夜 · 星河剧场 需要开启 JavaScript 才能播放<br>请在浏览器设置中允许 JavaScript 后刷新本页</div></noscript>
   <!-- ===== BGM 母带 v9（787.6s 导演台本混音：前卷完整版《告白气球》→ 小新收尾 → 谁和谁 → 走马灯 → 零点 → 信 → 尾声 → 终章；狼堡/原声视频段自动让位） ===== -->
   <audio id="bgm" src="assets_v3/audio/bgm_master_v9.m4a" preload="auto"></audio>
 
-  <!-- ===== 背景（4K） ===== -->
-  <img class="bg-img bg-desktop" src="assets_v2/img/bg-desktop-4k.webp" alt="">
-  <img class="bg-img bg-mobile" src="assets_v2/img/bg-mobile-4k.webp" alt="">
-  <!-- 手机 / 降级模式下的狼堡夜景（轻量层，位于烟花层之下） -->
+  <!-- ===== 背景（4K） · v10：按断点只加载用到的那一张（data-src 由脚本挑一张赋值，不再双份下载） ===== -->
+  <img class="bg-img bg-desktop" data-src="assets_v2/img/bg-desktop-4k.webp" alt="">
+  <img class="bg-img bg-mobile" data-src="assets_v2/img/bg-mobile-4k.webp" alt="">
+  <!-- 手机 / 降级 / 狼堡加载中的夜景（轻量层，位于烟花层之下）· v10：首次要显示时才加载 -->
   <div id="wolfBg" aria-hidden="true">
-    <img class="wbg wbg-a" src="assets_v3/img/wolf-lite.jpg" alt="">
-    <img class="wbg wbg-b" src="assets_v3/img/wolf-hall-lite.jpg" alt="">
+    <img class="wbg wbg-a" data-src="assets_v3/img/wolf-lite.jpg" alt="">
+    <img class="wbg wbg-b" data-src="assets_v3/img/wolf-hall-lite.jpg" alt="">
     <div class="wbg-veil"></div>
   </div>
   <div class="bg-vignette"></div>
 
-  <!-- ===== 实拍视频层（去水印 · 4K 宽银幕） ===== -->
+  <!-- ===== 实拍视频层（去水印 · 4K 宽银幕） · v10：删掉从未播放的 spark/flare 两段（省 19MB 死 DOM 与 120KB poster） ===== -->
   <div id="plates" aria-hidden="true">
     <video class="plate" id="vMidnight" muted loop playsinline preload="none" poster="assets_v2/posters/midnight.jpg" src="assets_v2/video/midnight_reel.mp4"></video>
-    <video class="plate" id="vSpark" muted playsinline preload="none" poster="assets_v2/posters/spark.jpg" src="assets_v2/video/spark_reel.mp4"></video>
     <video class="plate" id="vStar" muted loop playsinline preload="none" poster="assets_v2/posters/star.jpg" src="assets_v2/video/star_loop.mp4"></video>
-    <video class="plate" id="vFlare" muted playsinline preload="none" poster="assets_v2/posters/flare.jpg" src="assets_v2/video/flare_reel.mp4"></video>
   </div>
 
   <!-- ===== WebGL2 光绘烟花层 ===== -->
@@ -1832,9 +1858,11 @@ body.perf-low .film-blur{ display:none !important; }
   <!-- ===== 缓冲提示（视频还没就绪时给个交代，不黑屏） ===== -->
   <div id="bufTip" aria-hidden="true"><i></i><i></i><i></i><span>正在缓冲影片…</span></div>
 
-  <!-- ===== 狼堡 3D 场景层（桌面 / 平板加载；手机走轻量夜景） ===== -->
+  <!-- ===== 狼堡 3D 场景层（桌面 / 平板加载；手机走轻量夜景） =====
+       v10-A2：加 sandbox（不含 allow-same-origin）→ 浏览器把 iframe 放到独立源/进程，
+       狼堡那 18.7MB 单文件初始化约 20s 的重活不再卡死父页面（主时钟、BGM、点按全都不冻结）；postMessage 桥照常工作 -->
   <div id="wolfStage" aria-hidden="true">
-    <iframe id="wolfFrame" data-src="assets_v3/wolf/index_v8.html" title="狼堡奇遇 · 可交互的 3D 狼堡" allow="autoplay; fullscreen" tabindex="-1"></iframe>
+    <iframe id="wolfFrame" data-src="assets_v3/wolf/index_v10.html" title="狼堡奇遇 · 可交互的 3D 狼堡" allow="autoplay; fullscreen" sandbox="allow-scripts allow-pointer-lock" tabindex="-1"></iframe>
   </div>
 
   <!-- ===== 漂浮爱心层 ===== -->
@@ -1887,7 +1915,10 @@ body.perf-low .film-blur{ display:none !important; }
         <p class="wait-hint" id="waitHint">候场时可以直接进狼堡逛逛：点发光点互动，抬头点天空放一朵烟花 ✦</p>
         <button class="wt-chip wait-snd" id="waitSndBtn" type="button">♪ 开启狼堡原声</button>
         <div class="wait-preview">
-          <button class="wait-pv-btn" id="waitPvBtn" type="button">▶ 现在就看 · 立即开演</button>
+          <div class="wait-pv-main">
+            <button class="wait-pv-btn" id="waitPvBtn" type="button">▶ 现在就看 · 立即开演</button>
+            <button class="wait-stay-btn" id="waitStayBtn" type="button" hidden>🎈 接着听《告白气球》</button>
+          </div>
           <div class="wait-pv-row" id="waitPvRow">
             <button type="button" data-pv="-177.6">🎈 倒数 2:57 · 告白气球</button>
             <button type="button" data-pv="0">从头</button>
@@ -2099,7 +2130,8 @@ body.perf-low .film-blur{ display:none !important; }
         <div class="film-cine-bar">
           <div class="film-cine-tag"><i>●</i> 2027 贺岁动画大电影 · 4K 满屏放映</div>
           <div class="film-cine-tools">
-            <span class="film-cine-tip" id="filmSoundTip">轻触屏幕任意处，开启原声</span>
+            <span class="film-cine-tip" id="filmSoundTip">轻触画面，开启原声</span>
+            <button class="wt-chip film-snd" id="filmSndBtn" type="button">♪ 开启原声</button>
             <button id="filmFsBtn" type="button" aria-label="全屏观看">⛶ 全屏观看</button>
           </div>
         </div>
@@ -2151,7 +2183,7 @@ body.perf-low .film-blur{ display:none !important; }
 
   <!-- ===== 接入提示 / 许愿弹窗 / Toast ===== -->
   <div id="joinToast" role="status"></div>
-  <div id="wishModal" aria-hidden="true">
+  <div id="wishModal" aria-hidden="true" inert>
     <div class="wish-card" role="dialog" aria-modal="true" aria-label="许个愿">
       <div class="wish-kicker">MAKE A WISH · 2027</div>
       <h3>把 2027 的愿望，交给今晚的星空</h3>
@@ -2226,6 +2258,8 @@ body.perf-low .film-blur{ display:none !important; }
       btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
       const txt = $('#soundTxt');
       if (txt) txt.textContent = enabled ? '声音已开启' : '开启声音';
+      btn.setAttribute('aria-label', enabled ? '关闭声音' : '开启声音');
+      btn.title = enabled ? '关闭声音（S）' : '开启声音（S）';
     }
     function ready() { return enabled && ac && ac.state === 'running'; }
     function makePan(pan) {
@@ -3046,7 +3080,7 @@ void main(){
     }
 
     /* ---------- 渲染 ---------- */
-    let perfAcc = 0, perfN = 0, perfDone = false, glassTime = 0;
+    let perfAcc = 0, perfN = 0, perfLocked = false, glassTime = 0;
     let idleOn = false, idleFrames = 0;
     function render(dt) {
       if (!T.histA) return;
@@ -3140,15 +3174,15 @@ void main(){
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       gl.bindVertexArray(null);
 
-      // 自适应降档
-      if (!perfDone) {
+      // 自适应降档（v10-D2：不再只判一次 —— 每 120 个渲染帧滚动评估，平均帧耗时 > 24ms 就再降一档，直到地板；手动档位不覆盖）
+      if (!perfLocked) {
         perfAcc += dt; perfN++;
-        if (perfN >= 100) {
-          perfDone = true;
-          if (perfAcc / perfN > 0.030 && Q.histScale > 0.56) {
-            Q.histScale = Math.max(0.56, Q.histScale * 0.74);
-            Q.dprCap = Math.min(Q.dprCap, 1.4);
-            Q.countMul = Math.max(0.58, Q.countMul * 0.8);
+        if (perfN >= 120) {
+          const avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
+          if (avg > 0.024 && (Q.histScale > 0.5 || Q.dprCap > 1.3 || Q.countMul > 0.62)) {
+            Q.histScale = Math.max(0.5, Q.histScale * 0.8);
+            Q.dprCap = Math.max(1.3, Q.dprCap * 0.88);
+            Q.countMul = Math.max(0.62, Q.countMul * 0.86);
             maxParts = Math.round(6800 * Q.countMul);
             resize();
           }
@@ -3181,7 +3215,7 @@ void main(){
       if (q.dprCap != null) Q.dprCap = clamp(+q.dprCap, 0.6, 2.5);
       if (q.countMul != null) Q.countMul = clamp(+q.countMul, 0.3, 1.5);
       maxParts = Math.round(6800 * Math.max(0.3, Q.countMul));
-      perfDone = true;      // 手动定了档位就不再让自适应降档覆盖
+      perfLocked = true;      // 手动定了档位就不再让自适应降档覆盖
       resize();
     };
     api.debug = () => ({ shapes: shapes.map(s => ({ n: s.pts.length, age: +s.age.toFixed(2), rel: s.released })), parts: parts.length, masks: Object.keys(maskCache).map(k => k + ":" + maskCache[k].pts.length) });
@@ -3190,7 +3224,7 @@ void main(){
     resize();
     return api;
   })();
-  window.__fx = FX;
+  if (location.protocol === 'file:' || /[?&](debug|t|preview)=/.test(location.search)) window.__fx = FX;
 
 /* ============================================================
      v9 导演时间轴（真实时钟对齐零点 · 787.6s）
@@ -3216,7 +3250,13 @@ void main(){
   const BGM_OFF = 180;
   const pad2 = n => String(n).padStart(2, '0');
   const fmtMS = s => { s = Math.max(0, Math.ceil(s)); return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60); };
-  const fmtHMS = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return h > 0 ? (pad2(h) + ':' + pad2(m) + ':' + pad2(x)) : fmtMS(s); };
+  // v10-C11：超过 24 小时显示「N 天 HH:MM:SS」，不再出现 24:10:41 这种怪钟
+  const fmtHMS = s => {
+    s = Math.max(0, Math.ceil(s));
+    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
+    if (d > 0) return d + ' 天 ' + pad2(h) + ':' + pad2(m) + ':' + pad2(x);
+    return h > 0 ? (pad2(h) + ':' + pad2(m) + ':' + pad2(x)) : fmtMS(s);
+  };
 
   /* ============================================================
      时间轴事件（自动烟花 / 文字烟花 / 狼堡烟花）
@@ -3276,9 +3316,7 @@ void main(){
     [288.0, 4, 1.05], [292.0, 3, 1.05], [295.0, 3, 1.1], [297.4, 4, 1.15], [298.5, 4, 1.2], [299.3, 5, 1.25]
   ];
   WOLF_CELEBS.forEach(c => { onAt(c[0], () => { wolfCelebrate(c[1], c[2]); }); });
-  for (let s = 291; s <= 296; s++) {
-    onAt(s, () => { audio.tick(true); });
-  }
+  // v10：删掉 291–296 每秒一次的手动 tick（updateUI 里 rem<=12 的 urgent tick 已按秒覆盖 291–299，之前叠成双响）
   onAt(297.0, () => { flashScreen(0.2); vibrate(18); });
   onAt(298.0, () => { flashScreen(0.22); vibrate(18); });
   onAt(299.0, () => { flashScreen(0.26); vibrate(24); });
@@ -3428,7 +3466,10 @@ void main(){
   let lastClockStr = '', lastClockLabel = '', lastWaitStr = '', lastWtStr = '', lastTvCapKey = '', lastWtLoc = '', lastWaitMode = '';
   const waitSubEl = $('#waitSub');
   const waitHintEl = $('#waitHint');
+  const waitStayBtnEl = $('#waitStayBtn');
+  const waitPvBtnEl = $('#waitPvBtn');
   let lastWaitHintKey = '';
+  let lastGaoSub = null, lastStayVis = null;
   let mqIdx = -2;
   let replayShown = false;
   let autoAcc = 0;
@@ -3523,10 +3564,31 @@ void main(){
   /* ============================================================
      视频层（实拍镜头）控制
      ============================================================ */
-  const plates = { midnight: $('#vMidnight'), spark: $('#vSpark'), star: $('#vStar'), flare: $('#vFlare') };
+  const plates = { midnight: $('#vMidnight'), star: $('#vStar') };
+  /* v10：背景图按断点只加载一张、狼堡夜景图首次要显示时才加载（此前首屏会双份下载 ~1.8MB） */
+  (function initBgImg() {
+    let mob = false;
+    try { mob = !!(window.matchMedia && matchMedia('(max-aspect-ratio: 1/1), (max-width: 760px)').matches); } catch (e) {}
+    const el = document.querySelector(mob ? '.bg-mobile' : '.bg-desktop');
+    if (el && !el.getAttribute('src')) el.src = el.getAttribute('data-src');
+  })();
+  let wolfBgLoaded = false;
+  function ensureWolfBg() {
+    if (wolfBgLoaded) return; wolfBgLoaded = true;
+    $$('#wolfBg img[data-src]').forEach(img => { if (!img.getAttribute('src')) img.src = img.getAttribute('data-src'); });
+  }
   const plateState = { midnight: { on: false, key: '', hero: false }, star: { on: false, key: '', hero: false } };
   let heroActive = false;
   function playVideo(el) { if (!el) return; try { const p = el.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  /* v10：以视频文件自己的真实时长为准（本地 4K / 线上 lite 的 duration 略有出入）；
+     播放结束一律听 el.ended / 真实 duration，不再按时间轴名义时长提前 0.1~0.26s 硬暂停 */
+  const DUR = { xiaoxin: XIAOXIN_DUR, xys: XYS_DUR, film: FILM_DUR };
+  function bindRealDur(el, key) {
+    if (!el) return;
+    const upd = () => { if (isFinite(el.duration) && el.duration > 2) DUR[key] = el.duration; };
+    el.addEventListener('loadedmetadata', upd); el.addEventListener('durationchange', upd);
+  }
+  bindRealDur(vXiaoxin, 'xiaoxin'); bindRealDur(vXys, 'xys'); bindRealDur(vFilm, 'film');
 
   /* ============================================================
      视频调度器（v7 · 多源加速 + 串行预载）
@@ -3543,8 +3605,11 @@ void main(){
   const PAGES_BASE = (() => { try { return location.origin + location.pathname.replace(/[^/]*$/, ''); } catch (e) { return ''; } })();
   const CDN_BASE = 'https://gcore.jsdelivr.net/gh/bzr666/bzr666.github.io@main/2027/';
   const GH_PROXY_BASE = 'https://gh-proxy.com/https://raw.githubusercontent.com/bzr666/bzr666.github.io/main/2027/';
+  const HEAVY_ORIG = /(anime_film_4k|xiyangyang_reel|xiaoxin_reel|midnight_reel|star_loop)\.mp4$/;
   function mediaChain(rel) {
     if (IS_FILE || !rel) return [rel];
+    // v10-C8：>20MB 的原片（jsDelivr 单文件上限 20MB）别去碰 CDN，直接 Pages 源站 → gh-proxy
+    if (HEAVY_ORIG.test(rel)) return [PAGES_BASE + rel, GH_PROXY_BASE + rel];
     const out = [CDN_BASE + rel];
     if (rel.indexOf('assets_') === 0) out.push(GH_PROXY_BASE + rel);
     out.push(PAGES_BASE + rel);
@@ -3560,6 +3625,18 @@ void main(){
   if (FX_LITE) {
     try { document.body.classList.add('perf-low'); } catch (e) {}
     try { if (FX.setQuality) FX.setQuality({ histScale: 0.68, dprCap: 1.4, countMul: 0.78 }); } catch (e) {}
+  }
+  // v10-C8：线上省流档实际播的是 720p 轻量片源 —— 文案里的「4K」同步改成「高清」，不虚标
+  if (!IS_FILE && LIGHT_MEDIA) {
+    (function fixCopy4k() {
+      const swap = el => {
+        for (let n = el.firstChild; n; n = n.nextSibling) {
+          if (n.nodeType === 3) { if (n.nodeValue.indexOf('4K') >= 0) n.nodeValue = n.nodeValue.replace(/4K\s*/g, '高清'); }
+          else if (n.nodeType === 1) swap(n);
+        }
+      };
+      try { $$('.fc-meta, .film-por-cap, .film-cine-tag, .wait-list li, .outro-foot, [data-pv]').forEach(swap); } catch (e) {}
+    })();
   }
   const LIGHT_SRC = {
     xiaoxin: 'assets_v2/video/xiaoxin_reel_v9_720.mp4',
@@ -3657,7 +3734,9 @@ void main(){
   /* ============================================================
      狼堡“奇遇”接入（iframe：postMessage 双向桥；手机/失败：轻量夜景）
      ============================================================ */
-  const WOLF_LITE = (innerWidth < 700) || (innerHeight < 500 && innerWidth < 960) || params.has('nowolf');
+  // v10-C3：窄屏/矮屏/竖向 → 轻量夜景（狼堡 3D 太重）；窗口尺寸变化时（手机横竖屏、桌面缩窗）会重新评估
+  function evalWolfLite() { return (innerWidth < 700) || (innerHeight < 500 && innerWidth < 960) || params.has('nowolf'); }
+  const WOLF_LITE = evalWolfLite();
   const WOLF_NAMES = { 0: '林口 · 魔鬼森林', 5: '狼堡大门', 6: '狼堡大厅', 11: '红太狼卧室', 21: '红太狼衣柜', 15: '狼堡厨房', 18: '露台 · 露天工位', 20: '望远镜 · 瞭望塔' };
   const TOUR = [
     { t: 171.5, loc: 0 }, { t: 180, loc: 5 }, { t: 188.5, loc: 6 }, { t: 197, loc: 11 },
@@ -3691,7 +3770,7 @@ void main(){
   }
   function setSndChips() {
     const on = audio.isEnabled();
-    [$('#waitSndBtn'), $('#wolfSndBtn'), $('#wolfSndBtn2')].forEach(b => {
+    [$('#waitSndBtn'), $('#wolfSndBtn'), $('#wolfSndBtn2'), $('#filmSndBtn')].forEach(b => {
       if (!b) return;
       b.classList.toggle('on', on);
       b.textContent = on ? '♪ 原声已开启' : '♪ 开启声音';
@@ -3699,10 +3778,13 @@ void main(){
   }
   window.addEventListener('message', ev => {
     const d = ev.data; if (!d || d.src !== 'ny27-wolf') return;
+    // v10 安全：只认自家狼堡 iframe 发来的消息（防其它 frame / 扩展伪造 click/ready）
+    if (!wolfFrameEl || ev.source !== wolfFrameEl.contentWindow) return;
     if (d.type === 'ready' || (d.type === 'pong' && d.ready)) {
       if (!wolf.ready) {
         wolf.ready = true; wolf.fallback = false; wolf.curLoc = -1; wolf.tourIdx = -1; wolf.wantLoc = null;
         wolf.waitIdx = -1; wolf.musicKey = ''; wolf.lastJumpSent = 0; wolf.phaseSent = true; wolf.cdKey = '';
+        wolf.lastUser = performance.now();   // v10：就绪后 14s 再开始候场自动巡游，此前用户先自己在房间看
         wSend('phase', { n: 2 }); wSend('orbit', { on: true });
         wolfSyncCd(time);
         setSndChips();
@@ -3712,6 +3794,7 @@ void main(){
       if (!wolf.ready) wolf.fallback = true;
     } else if (d.type === 'click' || d.type === 'interact') {
       wolf.lastUser = performance.now();
+      if (wolf.musicKey === 'blocked' && d.type === 'click') wolf.musicKey = '';   // v10：用户在狼堡里点了一下 → 视为手势，重试一次音乐
       if (d.type === 'click') wolf.curLoc = -1;
       if (d.type === 'click' && !audio.isEnabled() && !audio.isUserOff()) { try { audio.enable(); } catch (e) {} }
     } else if (d.type === 'music-blocked') {
@@ -3760,8 +3843,10 @@ void main(){
       return;
     }
     // 空转休眠：狼堡不在台上（开篇~谁和谁、零点之后）时冻结 iframe 里的 rAF，three.js 不再空烧 GPU
+    // v10：候场提前很多进来（>15 分钟）且闲置超 45s 也让 iframe 休眠，省电省 GPU；任何点击/按键/临近开场立刻唤醒
     const wolfAwake = (t < 0) || (t >= T.WOLF0 - 1.4 && t < T.MID0 + 0.8);
-    const sleepKey = wolfAwake ? 'wake' : 'sleep';
+    const idleSleep = (t < 0 && t < -900 && now - wolf.lastUser > 45000);
+    const sleepKey = (wolfAwake && !idleSleep) ? 'wake' : 'sleep';
     if (sleepKey !== wolf.sleepKey) { wolf.sleepKey = sleepKey; wSend(sleepKey); }
     wolfSyncCd(t);
     // 音乐：与全局声音开关同步；候场（倒数最后 3 分钟让位给完整版《告白气球》）/ 夜游 / 倒数 播放，零点前收声
@@ -3773,12 +3858,14 @@ void main(){
     }
     if (audio.isEnabled() && wantMusic) {
       const key = 'on|' + vol.toFixed(2);
-      if (key !== wolf.musicKey) { wolf.musicKey = key; wSend('music', { on: true, vol }); }
-    } else if (wolf.musicKey !== 'off' && (t >= T.MID0 || !wantMusic)) {
+      if (key !== wolf.musicKey && wolf.musicKey !== 'blocked') { wolf.musicKey = key; wSend('music', { on: true, vol }); }
+    } else if (wolf.musicKey !== 'off') {
+      // v10：只要不该响（关了声 / 不在该响的时段 / 已过零点）就发 off —— 修掉「关声后狼堡 BGM 还在响」
       wolf.musicKey = 'off'; wSend('music', { on: false });
     }
     // 镜头调度
     if (t < 0) {
+      if (sleepKey === 'sleep') return;   // 休眠期间不调度镜头
       const locs = [0, 6, 18, 20, 5];
       const wi = Math.floor(now / 15000) % locs.length;
       if (now - wolf.lastUser > 14000 && now - wolf.lastJumpSent > 9000 && (wi !== wolf.waitIdx || wolf.curLoc !== locs[wi])) {
@@ -3800,7 +3887,7 @@ void main(){
      UI 小工具
      ============================================================ */
   function flashScreen(v) { screenFlash = Math.max(screenFlash, v); }
-  ['pointerdown', 'keydown', 'touchstart'].forEach(evt => { window.addEventListener(evt, () => { userTapped = true; }, { passive: true }); });
+  ['pointerdown', 'keydown', 'touchstart'].forEach(evt => { window.addEventListener(evt, () => { userTapped = true; wolf.lastUser = performance.now(); }, { passive: true }); });
   // 浏览器若因"非手势"拦了带声音的播放，任意一次点击/按键都补一次 play()
   ['pointerdown', 'keydown', 'touchstart'].forEach(evt => { window.addEventListener(evt, () => {
     const sidNow = activeSceneId;
@@ -3911,9 +3998,11 @@ void main(){
     // 狼堡舞台可见性 / 叠加层
     const wolfActive = waiting || (t >= T.WOLF0 && t < T.MID0);
     document.body.classList.toggle('wolf-live', wolfActive);
-    const useFull = !wolf.lite && !wolf.fallback && (IS_FILE || wolf.ready);   // 线上：狼堡 iframe 就绪前先展示轻量夜景海报，不再空等 19.5MB
+    // v10：本地/线上都等 iframe ready 后才显示 3D 舞台（可见加载会把主线程卡死 10–25s）；就绪前先给夜景海报
+    const useFull = !wolf.lite && !wolf.fallback && wolf.ready;
     if (wolfStageEl) wolfStageEl.classList.toggle('show', wolfActive && useFull && (waiting || t >= T.WOLF0 + 0.9));
     if (wolfBgEl) {
+      if (wolfActive && !useFull) ensureWolfBg();
       wolfBgEl.classList.toggle('show', wolfActive && !useFull);
       wolfBgEl.classList.toggle('mode-b', (t >= 208 && t < 252) || (t >= 270 && t < 300));
     }
@@ -3947,17 +4036,26 @@ void main(){
     if (waiting) {
       const s = fmtHMS(-t);
       if (s !== lastWaitStr) { lastWaitStr = s; if (waitClock) waitClock.textContent = s; }
-      if (mode !== lastWaitMode) {
-        lastWaitMode = mode;
-        if (waitSubEl) waitSubEl.textContent = (mode === 'free' && t >= GAO_START - 0.5) ? '倒数前卷 · 完整版《告白气球》正在唱，跨过零点自动开演' : '距开场还有 · 到点自动开演，不用刷新';
+      // v10-B4：《告白气球》前卷第 2:57 一到副标题就切（之前只在 mode 变化时更新，live 跨过 -177.6 不切）
+      const inGao = t >= GAO_START - 0.5 && t < -0.15;
+      if (inGao !== lastGaoSub) {
+        lastGaoSub = inGao;
+        if (waitSubEl) waitSubEl.textContent = inGao ? '倒数前卷 · 完整版《告白气球》正在唱，跨过零点自动开演' : '距开场还有 · 到点自动开演，不用刷新';
       }
-      // v8 候场提示：按狼堡加载状态给交代（线上首次拉狼堡要十几秒~一分钟）
-      let hk = 'lite', htxt = '';
+      // v10-B5：倒数 2:57 内才出现「🎈 接着听《告白气球》」；主按钮永远有效（从头开演）
+      if (inGao !== lastStayVis) {
+        lastStayVis = inGao;
+        if (waitStayBtnEl) waitStayBtnEl.hidden = !inGao;
+        if (waitPvBtnEl) waitPvBtnEl.textContent = inGao ? '▶ 从头立即开演' : '▶ 现在就看 · 立即开演';
+      }
+      // v8/v10-B6：候场提示按狼堡加载状态实时更新（lite/加载中/就绪/降级 四态都要写回 DOM，含回退原文案）
+      let hk = 'lite', htxt = '候场时可以进狼堡逛逛：点发光点互动，抬头点天空放一朵烟花 ✦';
       if (!wolf.lite) {
         if (wolf.ready && !wolf.fallback) { hk = 'ready'; htxt = '🏰 狼堡已经开门：在画面空白处拖动环看四周、点发光点互动，抬头点天空放烟花 ✦'; }
-        else if (wolfLoadStarted && !wolf.fallback) { hk = 'load'; htxt = '🏰 狼堡正在推门进来…（首次加载约十几秒到一分钟，先看看节目单）'; }
+        else if (wolf.fallback) { hk = 'fallback'; htxt = '候场时先看看节目单；今晚的零点烟花照常绽放 ✦'; }
+        else if (wolfLoadStarted) { hk = 'load'; htxt = '🏰 狼堡正在推门进来…（首次加载约十几秒到一分钟，先看看节目单）'; }
       }
-      if (hk !== lastWaitHintKey) { lastWaitHintKey = hk; if (htxt && waitHintEl) waitHintEl.textContent = htxt; }
+      if (hk !== lastWaitHintKey) { lastWaitHintKey = hk; if (waitHintEl) waitHintEl.textContent = htxt; }
     } else if (t >= T.WOLF0 && t < T.CD0) {
       const s = fmtMS(PRE - t);
       if (s !== lastWtStr) { lastWtStr = s; if (wtClock) wtClock.textContent = s; }
@@ -3968,78 +4066,89 @@ void main(){
       }
     }
 
-    // 小新大电视（原声）
+    // 小新大电视（原声）· v10-B3：以视频自己播完（ended）为准，尾音/尾帧不截断
     const xs = t - XIAOXIN_T0;
+    const durX = DUR.xiaoxin;
     if (sid === 'scene-shin') {
-      const xt = clamp(xs, 0, XIAOXIN_DUR);
+      const xt = clamp(xs, 0, durX);
       vXiaoxin.muted = !audio.isEnabled();
-      if (tvBox) { tvBox.classList.toggle('on', xs >= 0 && xs < XIAOXIN_DUR - 0.04); tvBox.classList.toggle('offline', xs >= XIAOXIN_DUR - 0.04); }
+      const xDone = vXiaoxin.ended || xs >= durX + 2.2;
+      if (tvBox) { tvBox.classList.toggle('on', xs >= 0 && !xDone); tvBox.classList.toggle('offline', xDone); }
       if (frozen) {
         if (!vXiaoxin.paused) vXiaoxin.pause();
         if (Math.abs(vXiaoxin.currentTime - xt) > 0.08) { try { vXiaoxin.currentTime = xt; } catch (e) {} }
       } else if (xs <= 0) {
         if (!vXiaoxin.paused) vXiaoxin.pause();
         if (vXiaoxin.currentTime > 0.08) { try { vXiaoxin.currentTime = 0; } catch (e) {} }
-      } else if (xs >= XIAOXIN_DUR) {
-        if (!vXiaoxin.paused) vXiaoxin.pause();
-        if (vXiaoxin.currentTime < XIAOXIN_DUR - 0.6) { try { vXiaoxin.currentTime = XIAOXIN_DUR - 0.04; } catch (e) {} }
+      } else if (vXiaoxin.ended) {
+        if (!vXiaoxin.paused) vXiaoxin.pause();   // 已自然播完：停在尾帧
+      } else if (xs > durX + 2.2) {
+        if (!vXiaoxin.paused) vXiaoxin.pause();   // 兜底：超过真实时长 2.2s 仍未 ended 才收
       } else {
-        if (Math.abs(vXiaoxin.currentTime - xt) > 1.25 && nowMs - shinSeekAt > 1500) { shinSeekAt = nowMs; try { vXiaoxin.currentTime = xt; } catch (e) {} }
-        if (vXiaoxin.paused && !vXiaoxin.ended) playVideo(vXiaoxin);
+        if (xs < durX - 1.2 && Math.abs(vXiaoxin.currentTime - xt) > 1.25 && nowMs - shinSeekAt > 1500) { shinSeekAt = nowMs; try { vXiaoxin.currentTime = xt; } catch (e) {} }
+        if (vXiaoxin.paused) playVideo(vXiaoxin);
       }
       let cap;
-      if (xs >= XIAOXIN_DUR) cap = '小新说：明年，也请多多指教啦！';
+      if (xDone || xs >= durX) cap = '小新说：明年，也请多多指教啦！';
       else if (xs < 2.6) cap = '「新年快乐，恭喜发财」';
       else if (xs < 8.4) cap = '烟花下，一起许个愿 ✦';
       else if (xs < 11.2) cap = '「希望大家平安」';
-      else cap = '「那麼明年也請多多指教了哦」';
+      else cap = '「那么明年也请多多指教了哦」';
       if (cap !== lastTvCapKey) {
         lastTvCapKey = cap; tvCap.textContent = cap;
         tvCap.classList.remove('pop'); void tvCap.offsetWidth; tvCap.classList.add('pop');
       }
     } else if (!vXiaoxin.paused) vXiaoxin.pause();
 
-    // 喜羊羊 3D 贺岁（原声）
+    // 喜羊羊 3D 贺岁（原声）· v10-B1：落款/星空切换由 video 的 ended 事件驱动，不再提前 0.22s 切走
     const yt = t - XYS_T0;
+    const durY = DUR.xys;
     if (sid === 'scene-yang') {
-      const ytc = clamp(yt, 0, XYS_DUR);
+      const ytc = clamp(yt, 0, durY);
       vXys.muted = !audio.isEnabled();
-      sceneYangEl.classList.toggle('playing', yt >= -0.3 && yt < XYS_DUR - 0.22);
-      sceneYangEl.classList.toggle('ended', yt >= XYS_DUR - 0.22);
+      const yDone = vXys.ended || yt >= durY + 1.6;
+      sceneYangEl.classList.toggle('playing', yt >= -0.3 && !yDone);
+      sceneYangEl.classList.toggle('ended', yDone);
       if (frozen) {
         if (!vXys.paused) vXys.pause();
         if (Math.abs(vXys.currentTime - ytc) > 0.08) { try { vXys.currentTime = ytc; } catch (e) {} }
       } else if (yt <= 0) {
         if (!vXys.paused) vXys.pause();
         if (vXys.currentTime > 0.08) { try { vXys.currentTime = 0; } catch (e) {} }
-      } else if (yt >= XYS_DUR) {
+      } else if (vXys.ended) {
         if (!vXys.paused) vXys.pause();
-        if (vXys.currentTime < XYS_DUR - 0.6) { try { vXys.currentTime = XYS_DUR - 0.05; } catch (e) {} }
+      } else if (yt > durY + 1.6) {
+        if (!vXys.paused) vXys.pause();
       } else {
-        if (Math.abs(vXys.currentTime - yt) > 1.25 && nowMs - xysSeekAt > 1500) { xysSeekAt = nowMs; try { vXys.currentTime = yt; } catch (e) {} }
-        if (vXys.paused && !vXys.ended) playVideo(vXys);
+        if (yt < durY - 1.2 && Math.abs(vXys.currentTime - yt) > 1.25 && nowMs - xysSeekAt > 1500) { xysSeekAt = nowMs; try { vXys.currentTime = yt; } catch (e) {} }
+        if (vXys.paused) playVideo(vXys);
       }
     } else if (!vXys.paused) vXys.pause();
 
-    // 4K 动画大电影（原声 · 满屏）
+    // 4K 动画大电影（原声 · 满屏）· v10-B2：不按时间轴截断；结尾与「信」零余量 → 切幕后给 ≤1.2s 尾音宽限让 ended 自然到来
     const inFilm = sid === 'scene-film';
+    const filmGrace = !!vFilm && !inFilm && !vFilm.ended && !vFilm.paused && t >= LETTER_T0 - 0.05 && t < LETTER_T0 + 1.2;
     if (vFilm) {
-      if (inFilm) {
-        const ft = clamp(t - FILM_T0, 0, FILM_DUR);
+      if (inFilm || filmGrace) {
+        const durF = DUR.film;
+        const ft = clamp(t - FILM_T0, 0, durF);
         vFilm.muted = !audio.isEnabled();
         if (frozen) {
           if (!vFilm.paused) vFilm.pause();
           if (Math.abs(vFilm.currentTime - ft) > 0.08) { try { vFilm.currentTime = ft; } catch (e) {} }
-        } else {
-          if (ft < FILM_DUR - 0.25 && Math.abs(vFilm.currentTime - ft) > 1.4 && nowMs - filmSeekAt > 2200) {
+        } else if (inFilm) {
+          if (ft < durF - 1.2 && Math.abs(vFilm.currentTime - ft) > 1.4 && nowMs - filmSeekAt > 2200) {
             filmSeekAt = nowMs; try { vFilm.currentTime = ft; } catch (e) {}
           }
-          if (ft >= FILM_DUR - 0.1) { if (!vFilm.paused) vFilm.pause(); }
-          else if (vFilm.paused && !vFilm.ended) playVideo(vFilm);
+          if (!vFilm.ended && vFilm.paused) playVideo(vFilm);
+          if (vFilm.ended || ft > durF + 2.0) { if (!vFilm.paused) vFilm.pause(); }
         }
-        if (filmCover) filmCover.classList.toggle('hide', ft >= 1.35 && (vFilm.readyState >= 2 || vFilm.currentTime > 0.03));
-        if (filmEndCard) filmEndCard.classList.toggle('show', ft >= FILM_DUR - 2.6);
-        if (filmSoundTip) filmSoundTip.classList.toggle('hide', audio.isEnabled());
+        // filmGrace：切到「信」后的最后 ≤1.2s 只让它播完，不再 seek / 不再暂停
+        if (inFilm) {
+          if (filmCover) filmCover.classList.toggle('hide', ft >= 1.35 && (vFilm.readyState >= 2 || vFilm.currentTime > 0.03));
+          if (filmEndCard) filmEndCard.classList.toggle('show', ft >= durF - 2.6);
+          if (filmSoundTip) filmSoundTip.classList.toggle('hide', audio.isEnabled());
+        }
       } else if (!vFilm.paused) vFilm.pause();
       if (!inFilm && filmEndCard) filmEndCard.classList.remove('show');
     }
@@ -4047,9 +4156,9 @@ void main(){
     // 缓冲提示（正在等视频数据时给个交代，避免看着像卡死/黑屏）
     let buffering = false;
     if (!frozen) {
-      if (sid === 'scene-shin' && xs > 0.05 && xs < XIAOXIN_DUR - 0.1) buffering = vXiaoxin.readyState < 3 && (vXiaoxin.paused || Math.abs(vXiaoxin.currentTime - clamp(xs, 0, XIAOXIN_DUR)) > 1.0);
-      else if (sid === 'scene-yang' && yt > 0.05 && yt < XYS_DUR - 0.1) buffering = vXys.readyState < 3 && (vXys.paused || Math.abs(vXys.currentTime - clamp(yt, 0, XYS_DUR)) > 1.0);
-      else if (sid === 'scene-film') { const ft2 = t - FILM_T0; buffering = ft2 > 0.6 && ft2 < FILM_DUR - 0.1 && vFilm.readyState < 3 && (vFilm.paused || Math.abs(vFilm.currentTime - clamp(ft2, 0, FILM_DUR)) > 1.2); }
+      if (sid === 'scene-shin' && xs > 0.05 && xs < durX - 0.1 && !vXiaoxin.ended) buffering = vXiaoxin.readyState < 3 && (vXiaoxin.paused || Math.abs(vXiaoxin.currentTime - clamp(xs, 0, durX)) > 1.0);
+      else if (sid === 'scene-yang' && yt > 0.05 && yt < durY - 0.1 && !vXys.ended) buffering = vXys.readyState < 3 && (vXys.paused || Math.abs(vXys.currentTime - clamp(yt, 0, durY)) > 1.0);
+      else if (sid === 'scene-film') { const ft2 = t - FILM_T0; buffering = ft2 > 0.6 && ft2 < DUR.film - 0.1 && !vFilm.ended && vFilm.readyState < 3 && (vFilm.paused || Math.abs(vFilm.currentTime - clamp(ft2, 0, DUR.film)) > 1.2); }
     }
     if (buffering !== bufShown) { bufShown = buffering; if (bufTip) bufTip.classList.toggle('show', buffering); }
 
@@ -4198,11 +4307,17 @@ void main(){
   /* ============================================================
      重置 / 调试 / 重播
      ============================================================ */
+  /* v10：只复位「已经加载/播过」的视频；没开播过的 src 原封不动（避免 seek 触发线上 4K 原片 0B 请求，重播后片源也不回退） */
+  function resetVid(el) {
+    if (!el) return;
+    try { el.pause(); } catch (e) {}
+    if (el.readyState >= 1 || el.currentTime > 0) { try { el.currentTime = 0; } catch (e) {} }
+  }
   function resetTransient() {
     FX.clear();
     screenFlash = 0; if (flashEl) flashEl.style.opacity = '0';
     autoAcc = 0; heartAcc = 0;
-    curRem = -3; mqIdx = -2; replayShown = false; lastClockStr = ''; lastClockLabel = ''; lastWaitStr = ''; lastWtStr = ''; lastTvCapKey = ''; lastWtLoc = ''; lastWaitHintKey = '';
+    curRem = -3; mqIdx = -2; replayShown = false; lastClockStr = ''; lastClockLabel = ''; lastWaitStr = ''; lastWtStr = ''; lastTvCapKey = ''; lastWtLoc = ''; lastWaitHintKey = ''; lastGaoSub = null; lastStayVis = null;
     activeSceneId = '';
     $$('.scene').forEach(s => s.classList.remove('active', 'playing', 'ended', 'bridge-on', 'travel-on', 'cd-on'));
     document.body.classList.remove('in-final', 'in-post', 'sky-dim', 'film-mode', 'plate-hero', 'wish-fw', 'late', 'wolf-live');
@@ -4225,14 +4340,12 @@ void main(){
     Object.keys(plates).forEach(k => {
       const el = plates[k]; if (!el) return;
       el.classList.remove('show', 'hero');
-      try { el.pause(); el.currentTime = 0; } catch (e) {}
+      resetVid(el);
     });
     plateState.midnight = { on: false, key: '', hero: false };
     plateState.star = { on: false, key: '', hero: false };
     heroActive = false;
-    if (vXiaoxin) { try { vXiaoxin.pause(); vXiaoxin.currentTime = 0; } catch (e) {} }
-    if (vXys) { try { vXys.pause(); vXys.currentTime = 0; } catch (e) {} }
-    if (vFilm) { try { vFilm.pause(); vFilm.currentTime = 0; } catch (e) {} }
+    resetVid(vXiaoxin); resetVid(vXys); resetVid(vFilm);
     if (filmEndCard) filmEndCard.classList.remove('show');
     if (filmCover) filmCover.classList.remove('hide');
     if (tvBox) tvBox.classList.remove('on', 'offline');
@@ -4249,12 +4362,16 @@ void main(){
     events.forEach(e => { e.done = e.t < playT0 - 0.001; });
   }
   function restart() { frozenAt = null; startFree(0); }
-  window.__jump = function (sec) { frozenAt = null; startFree(sec); };
-  window.__time = () => time;
-  window.__freeze = function () { frozenAt = time; return time; };
-  window.__unfreeze = function () { if (frozenAt != null) { playWall = performance.now() - (frozenAt - playT0) * 1000; lastNow = performance.now(); frozenAt = null; } };
-  window.__state = () => ({ time, mode, lateMode, realT, sid: activeSceneId, wolf: { lite: wolf.lite, ready: wolf.ready, fallback: wolf.fallback, curLoc: wolf.curLoc, musicKey: wolf.musicKey }, audio: audio.isEnabled(), bgm: (() => { const el = document.getElementById('bgm'); return el ? { paused: el.paused, t: +el.currentTime.toFixed(2), vol: el.volume } : null; })() });
-  window.__wolf = { send: wSend, state: () => wolf };
+  // v10：调试口只在本机 file:// 或带 ?debug/?t/?preview 时挂到 window（线上正常观众看不到 __jump/__state 等）
+  const DEBUG_API = IS_FILE || params.has('debug') || params.has('t') || params.has('preview');
+  if (DEBUG_API) {
+    window.__jump = function (sec) { frozenAt = null; startFree(sec); };
+    window.__time = () => time;
+    window.__freeze = function () { frozenAt = time; return time; };
+    window.__unfreeze = function () { if (frozenAt != null) { playWall = performance.now() - (frozenAt - playT0) * 1000; lastNow = performance.now(); frozenAt = null; } };
+    window.__state = () => ({ time, mode, lateMode, realT, sid: activeSceneId, wolf: { lite: wolf.lite, ready: wolf.ready, fallback: wolf.fallback, curLoc: wolf.curLoc, musicKey: wolf.musicKey }, audio: audio.isEnabled(), bgm: (() => { const el = document.getElementById('bgm'); return el ? { paused: el.paused, t: +el.currentTime.toFixed(2), vol: el.volume } : null; })() });
+    window.__wolf = { send: wSend, state: () => wolf };
+  }
   if (replayBtn) replayBtn.addEventListener('click', e => { e.stopPropagation(); restart(); });
   if (liveJumpBtn) liveJumpBtn.addEventListener('click', e => {
     e.stopPropagation();
@@ -4290,12 +4407,20 @@ void main(){
   // 许愿
   const wishModal = $('#wishModal'), wishInput = $('#wishInput'), wishCount = $('#wishCount');
   function updateWishCount() { if (wishCount && wishInput) wishCount.textContent = Array.from(wishInput.value || '').length + ' / 80'; }
+  let wishReturnFocus = false;
   function openWish() {
     if (!wishModal) return;
+    wishReturnFocus = true;
     wishModal.classList.add('open'); wishModal.setAttribute('aria-hidden', 'false');
+    try { wishModal.inert = false; } catch (e) {}
     if (wishInput) { wishInput.value = wish; updateWishCount(); setTimeout(() => { try { wishInput.focus(); } catch (e) {} }, 140); }
   }
-  function closeWish() { if (!wishModal) return; wishModal.classList.remove('open'); wishModal.setAttribute('aria-hidden', 'true'); }
+  function closeWish() {
+    if (!wishModal || !wishModal.classList.contains('open')) return;
+    wishModal.classList.remove('open'); wishModal.setAttribute('aria-hidden', 'true');
+    try { wishModal.inert = true; } catch (e) {}   // v10-C5：关掉后 Tab 不再聚焦弹窗里的按钮；焦点还给「许愿」
+    if (wishReturnFocus) { wishReturnFocus = false; try { if (wishBtnEl) wishBtnEl.focus({ preventScroll: true }); } catch (e) {} }
+  }
   if (wishBtnEl) wishBtnEl.addEventListener('click', e => { e.stopPropagation(); openWish(); });
   const wishCancel = $('#wishCancel'); if (wishCancel) wishCancel.addEventListener('click', e => { e.stopPropagation(); closeWish(); });
   if (wishModal) wishModal.addEventListener('pointerdown', e => { if (e.target === wishModal) closeWish(); });
@@ -4339,16 +4464,42 @@ void main(){
     });
   }
 
-  // 声音开关（狼堡叠加层里的三个按钮）
-  [$('#waitSndBtn'), $('#wolfSndBtn'), $('#wolfSndBtn2')].forEach(b => { if (b) b.addEventListener('click', e => { e.stopPropagation(); audio.toggle(); }); });
+  // 声音开关（候场 / 狼堡叠加层 / 电影控制条 的 chip 按钮）
+  [$('#waitSndBtn'), $('#wolfSndBtn'), $('#wolfSndBtn2'), $('#filmSndBtn')].forEach(b => { if (b) b.addEventListener('click', e => { e.stopPropagation(); audio.toggle(); }); });
+  /* v10（P0-A1）：补回被构建切片丢掉的声音接线 —— 顶栏 #soundBtn + 任意点击/按键首次自动开声。
+     · #soundBtn 自己 stopPropagation：不会出现「全局 pointerdown 先开声 → click 又 toggle 关掉」的双触发
+     · 全局 pointerdown 排除所有 button / 表单 / 弹窗：各 chip 按钮自己 toggle，不被抢跑 */
+  (function wireAudioControls() {
+    const soundBtn = $('#soundBtn');
+    if (soundBtn) soundBtn.addEventListener('click', e => { e.stopPropagation(); audio.toggle(); });
+    document.addEventListener('pointerdown', e => {
+      const el = e.target;
+      if (el && el.closest && el.closest('button, a, input, textarea, select, #wishModal, #scene-film')) return;
+      if (!audio.isEnabled() && !audio.isUserOff()) { try { audio.enable(); } catch (err) {} }
+    }, { passive: true });
+    document.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      if (e.key === 's' || e.key === 'S') return;   // S 键自己 toggle，别被自动开声抢跑
+      if (!audio.isEnabled() && !audio.isUserOff()) { try { audio.enable(); } catch (err) {} }
+    });
+  })();
   // 候场厅：立即预览（不等 23:55，从所选段落直接开演；点一下顺便解锁声音）
   const waitPvBtn = $('#waitPvBtn');
   if (waitPvBtn) waitPvBtn.addEventListener('click', e => {
     e.stopPropagation();
     if (!audio.isEnabled() && !audio.isUserOff()) { try { audio.enable(); } catch (err) {} }
-    // 已进入完整版《告白气球》前卷（倒数 2:57 内）→ 不打断歌声，接着当前进度走；否则从「启幕」0s 开始
+    // v10（B5）：主按钮任何时刻都有效 —— 从「启幕」0s 起完整开演；
+    //   想接着听《告白气球》用旁边单独出现的「🎈 接着听《告白气球》」（倒数 2:57 内才出现），不再出现点了没反应的死键
+    startFree(0);
+  });
+  const waitStayBtn = $('#waitStayBtn');
+  if (waitStayBtn) waitStayBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    if (!audio.isEnabled() && !audio.isUserOff()) { try { audio.enable(); } catch (err) {} }
     const cur = time;
-    startFree((cur < 0 && cur > GAO_START + 2) ? cur : 0);
+    startFree((cur < 0 && cur > GAO_START + 2) ? cur : GAO_START + 0.05);
   });
   $$('#waitPvRow [data-pv]').forEach(b => b.addEventListener('click', e => {
     e.stopPropagation();
@@ -4368,13 +4519,26 @@ void main(){
     }
   });
 
-  // 电影全屏
+  // 电影全屏（v10-B7：全屏对象改成整座舞台 #stage，而不是 <video> 本身 —— 后者进全屏后自定义控制条会被浏览器原生层盖住；
+  //   全屏 / 退出后同步按钮文案；「轻触画面」= 切换原声，不再和全屏打架）
+  function isFs() { const d = document; return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+  function syncFsUi() {
+    if (filmFsBtn) filmFsBtn.textContent = isFs() ? '⤡ 退出全屏' : '⛶ 全屏观看';
+  }
   function toggleFilmFs() {
     const d = document;
-    if (d.fullscreenElement || d.webkitFullscreenElement) { const ex = d.exitFullscreen || d.webkitExitFullscreen; if (ex) { try { ex.call(d); } catch (e) {} } }
-    else if (vFilm) { const rq = vFilm.requestFullscreen || vFilm.webkitRequestFullscreen; if (rq) { try { const pr = rq.call(vFilm); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } }
+    if (isFs()) { const ex = d.exitFullscreen || d.webkitExitFullscreen; if (ex) { try { const pr = ex.call(d); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } }
+    else { const target = $('#stage') || d.documentElement; const rq = target.requestFullscreen || target.webkitRequestFullscreen; if (rq) { try { const pr = rq.call(target); if (pr && pr.catch) pr.catch(() => {}); } catch (e) {} } }
   }
-  if (sceneFilmEl) sceneFilmEl.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#filmFsBtn')) return; toggleFilmFs(); });
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(evt => document.addEventListener(evt, syncFsUi));
+  function toggleFilmSound() {
+    if (!audio.isEnabled()) { try { audio.enable(); } catch (e) {} }
+    else { try { audio.toggle(); } catch (e) {} }
+  }
+  if (sceneFilmEl) sceneFilmEl.addEventListener('click', e => {
+    if (e.target && e.target.closest && e.target.closest('#filmFsBtn, #filmSndBtn')) return;
+    toggleFilmSound();
+  });
   if (filmFsBtn) filmFsBtn.addEventListener('click', e => { e.stopPropagation(); toggleFilmFs(); });
 
   // 键盘：S 音效 / R 重播 / 空格在狼堡里放烟花 / Esc 关闭许愿
@@ -4389,17 +4553,39 @@ void main(){
       if (document.body.classList.contains('wolf-live')) { e.preventDefault(); if (wolf.ready && !wolf.lite && !wolf.fallback) wSend('burst', { x: rand(0.18, 0.82), y: rand(0.16, 0.38) }); else wolfCelebrate(1, 1); }
     }
   });
-  window.addEventListener('resize', () => { FX.resize(); });
+  let resizeT = 0;
+  window.addEventListener('resize', () => {
+    FX.resize();
+    clearTimeout(resizeT);
+    resizeT = setTimeout(() => {
+      const liteNow = evalWolfLite();
+      if (liteNow !== wolf.lite) {
+        wolf.lite = liteNow;
+        if (liteNow) { wSend('sleep'); wolf.sleepKey = 'sleep'; try { if (wolfStageEl) wolfStageEl.classList.remove('show'); } catch (e) {} }
+        else { wolf.sleepKey = ''; }
+      }
+    }, 300);
+  });
 
   /* ============================================================
      主循环
      ============================================================ */
+  // v10（A3/D1）：狼堡 iframe 盖满全屏时，父层降到 ~8Hz —— 只保底处理狼堡消息/时钟/倒数 DOM/到点事件，
+  // 不再每一帧写 DOM、跑 FX；把主线程与合成器全部让给 iframe 里的 three.js。退场立刻恢复逐帧。
+  let lastWolfTick = -1e9;
+  function wolfCovering() {
+    return !wolf.lite && wolf.ready && !wolf.fallback && !!(wolfStageEl && wolfStageEl.classList.contains('show'));
+  }
   function frame(nowMs) {
     requestAnimationFrame(frame);
     if (frozenAt != null) {
       time = frozenAt; lastDt = 0.0001;
       updateUI(time); FX.render(0.0001);
       return;
+    }
+    if (wolfCovering()) {
+      if (nowMs - lastWolfTick < 125) { lastNow = nowMs; return; }
+      lastWolfTick = nowMs; lastNow = nowMs - 125;   // 让下面算出的 dt 恒为 ~0.125s，不触发 gap
     }
     const rawDt = (nowMs - lastNow) / 1000;
     let dt = rawDt; lastNow = nowMs;
@@ -4425,7 +4611,7 @@ void main(){
       if (screenFlash < 0.004) screenFlash = 0;
       flashEl.style.opacity = screenFlash.toFixed(3);
     }
-    FX.render(gap ? 0.016 : dt);
+    if (!wolfCovering()) FX.render(gap ? 0.016 : dt);
   }
 
   /* ============================================================
