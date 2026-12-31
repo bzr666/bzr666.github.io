@@ -4247,7 +4247,9 @@ void main(){
     if (buffering !== bufShown) { bufShown = buffering; if (bufTip) bufTip.classList.toggle('show', buffering); }
 
     // BGM 母带 v9（787.6s 导演台本混音）：倒数最后 2:57（t=-177.6 完整版《告白气球》）起；狼堡段（166.8–300）让位给狼堡原声；所有原声视频段母带本来就是空白
-    const bedAllowed = t >= GAO_START - 0.08 && !(t >= T.WOLF0 + 0.4 && t < T.MID0 + 0.02) && t < TOTAL + 2.5;
+    // v12.4：候场厅定格（holdPre，t 恒为 -0.05）时禁用母带 —— 否则 bedSetT 每帧按 t+180≈179.95 拉回，
+    //       会把《告白气球》尾部 0.5s 反复循环成「残留」；点「立即开演」后 t 从 0 正常推进才开声
+    const bedAllowed = !holdPre && t >= GAO_START - 0.08 && !(t >= T.WOLF0 + 0.4 && t < T.MID0 + 0.02) && t < TOTAL + 2.5;
     audio.bed(bedAllowed, 0.78);
     audio.bedSetT(t + BGM_OFF);
 
