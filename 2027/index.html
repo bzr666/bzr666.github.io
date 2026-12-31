@@ -3615,8 +3615,9 @@ void main(){
     out.push(PAGES_BASE + rel);
     return out;
   }
+  // v10.1：本地双击 = 永远 4K 满配（不再因窗口宽度 <1024 偷偷降成轻量片源；只有显式加 ?light 才走轻量）
   let LIGHT_MEDIA = IS_FILE
-    ? ((innerWidth < 1024) || params.has('light') || (navigator.connection && navigator.connection.saveData === true))
+    ? params.has('light')
     : !params.has('hd');
   if (params.has('light')) LIGHT_MEDIA = true;
   /* v8 流畅档：线上 http 默认「省流轻画质」（用户已同意线上可简化：关毛玻璃/降 FX 分辨率与粒子量/自动烟花略稀疏）；
@@ -3666,7 +3667,10 @@ void main(){
     if (vidQueue.indexOf(key) < 0) vidQueue.push(key);
   }
   function pumpVidQueue(now) {
-    if (!vidQueue.length || now - vidLastStart < 1200) return;
+    if (!vidQueue.length) return;
+    // v10.1：本地读盘不吃带宽 —— 候场一到就把 5 部 4K 片源全部同时预热，用户想等它载完再开演就看得到进度（waitHint）
+    if (IS_FILE) { while (vidQueue.length) startVid(vidQueue[0], now); return; }
+    if (now - vidLastStart < 1200) return;
     // 串行：上一部还在下载（没到 readyState 4）就先让它下完，避免两部片源对半抢带宽
     if (vidPrevKey) {
       const pe = VIDS[vidPrevKey];
@@ -4049,9 +4053,15 @@ void main(){
         if (waitStayBtnEl) waitStayBtnEl.hidden = !inGao;
         if (waitPvBtnEl) waitPvBtnEl.textContent = inGao ? '▶ 从头立即开演' : '▶ 现在就看 · 立即开演';
       }
+      // v10.1：本地 4K 满配 —— 候场先把 5 部片源预热进度亮出来（全部就绪后回到常规提示）
+      let warmN = -1;
+      if (IS_FILE) { warmN = 0; for (const wk in VIDS) { const we = VIDS[wk]; if (we && we.readyState >= 4) warmN++; } }
       // v8/v10-B6：候场提示按狼堡加载状态实时更新（lite/加载中/就绪/降级 四态都要写回 DOM，含回退原文案）
       let hk = 'lite', htxt = '候场时可以进狼堡逛逛：点发光点互动，抬头点天空放一朵烟花 ✦';
-      if (!wolf.lite) {
+      if (IS_FILE && warmN < 5) {
+        hk = 'warm' + warmN;
+        htxt = '🎞 本地 4K 满配预热中：' + warmN + '/5 部片源已就绪（全部载完再开演最稳；现在直接看也可以）';
+      } else if (!wolf.lite) {
         if (wolf.ready && !wolf.fallback) { hk = 'ready'; htxt = '🏰 狼堡已经开门：在画面空白处拖动环看四周、点发光点互动，抬头点天空放烟花 ✦'; }
         else if (wolf.fallback) { hk = 'fallback'; htxt = '候场时先看看节目单；今晚的零点烟花照常绽放 ✦'; }
         else if (wolfLoadStarted) { hk = 'load'; htxt = '🏰 狼堡正在推门进来…（首次加载约十几秒到一分钟，先看看节目单）'; }
@@ -4597,7 +4607,8 @@ void main(){
       perfAcc += rawDt; perfN++;
       if (perfAcc >= 3.0) {
         const avg = perfAcc / perfN; perfAcc = 0; perfN = 0;
-        if (avg > 0.026 && !perfLow && FX_LITE) { perfLow = true; document.body.classList.add('perf-low'); }   // 仅线上自适应降档；本地 file:// 永远保持最高画质
+        // v10.1：本地也留这条兜底（只在连续 3 秒平均帧耗时 > 26ms 时触发：关毛玻璃/混合模式，4K 片源与满配烟花不动）
+        if (avg > 0.026 && !perfLow) { perfLow = true; document.body.classList.add('perf-low'); }
       }
     }
     if (dt > 0.08) dt = 0.08;
