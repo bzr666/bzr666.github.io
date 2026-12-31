@@ -3545,7 +3545,12 @@ void main(){
       const rt = (Date.now() - ZERO_MS) / 1000 + PRE;
       realT = rt;
       playWall = performance.now();
-      if (rt < 0) { playT0 = rt; joinState = 'wait'; }
+      if (rt >= PRE) {
+        // v12.2 零点后复看档（本地 / 线上一致）：真零点已过（0:00 之后）时，不直接进“迟到回放”，而是停在候场厅
+        // 「开演前一刻」定格，等用户点「立即开演」再由 startFree(0) 从 0s（5 分钟倒计时）起播
+        mode = 'free'; lateMode = false; joinState = ''; playT0 = -0.05; frozenAt = playT0;
+      }
+      else if (rt < 0) { playT0 = rt; joinState = 'wait'; }
       else if (rt < PRE) { playT0 = rt; joinState = 'join'; }
       else { lateMode = true; playT0 = PRE; joinState = 'late'; }
     }
@@ -4061,11 +4066,12 @@ void main(){
     const nowMs = performance.now();
     const frozen = frozenAt != null;
     const waiting = t < 0;
+    const holdPre = frozen && mode === 'free' && t > -1;   // v12.1 本地复看档：停在候场厅等点「立即开演」
 
     // 顶部时钟
     if (t < PRE) {
       const rem = Math.max(0, PRE - t);
-      const str = fmtMS(rem);
+      const str = holdPre ? fmtMS(PRE) : fmtMS(rem);
       if (str !== lastClockStr) { lastClockStr = str; clockDigits.textContent = str; }
       clockBarFill.style.transform = 'scaleX(' + clamp(t / PRE, 0, 1).toFixed(4) + ')';
       const lab = (mode === 'live' && lateMode) ? '回放 · 距 2027 还有' : '距 2027 还有';
@@ -4131,19 +4137,21 @@ void main(){
 
     // 候场 / 狼堡夜游 时钟
     if (waiting) {
-      const s = fmtHMS(-t);
+      const s = holdPre ? fmtMS(PRE) : fmtHMS(-t);
       if (s !== lastWaitStr) { lastWaitStr = s; if (waitClock) waitClock.textContent = s; }
       // v10-B4：《告白气球》前卷第 2:57 一到副标题就切（之前只在 mode 变化时更新，live 跨过 -177.6 不切）
-      const inGao = t >= GAO_START - 0.5 && t < -0.15;
-      if (inGao !== lastGaoSub) {
-        lastGaoSub = inGao;
-        if (waitSubEl) waitSubEl.textContent = inGao ? '倒数前卷 · 完整版《告白气球》正在唱，跨过零点自动开演' : '距开场还有 · 到点自动开演，不用刷新';
+      const inGao = !holdPre && t >= GAO_START - 0.5 && t < -0.15;
+      const waitSubTxt = holdPre ? '准备就绪 · 点下方「立即开演」，从 5 分钟倒计时开始播放'
+        : (inGao ? '倒数前卷 · 完整版《告白气球》正在唱，跨过零点自动开演' : '距开场还有 · 到点自动开演，不用刷新');
+      if (waitSubTxt !== lastGaoSub) {
+        lastGaoSub = waitSubTxt;
+        if (waitSubEl) waitSubEl.textContent = waitSubTxt;
       }
       // v10-B5：倒数 2:57 内才出现「🎈 接着听《告白气球》」；主按钮永远有效（从头开演）
       if (inGao !== lastStayVis) {
         lastStayVis = inGao;
         if (waitStayBtnEl) waitStayBtnEl.hidden = !inGao;
-        if (waitPvBtnEl) waitPvBtnEl.textContent = inGao ? '▶ 从头立即开演' : '▶ 现在就看 · 立即开演';
+        if (waitPvBtnEl) waitPvBtnEl.textContent = holdPre ? '▶ 立即开演 · 从 5 分钟倒计时开始' : (inGao ? '▶ 从头立即开演' : '▶ 现在就看 · 立即开演');
       }
       // v10.1：本地 4K 满配 —— 候场先把 5 部片源预热进度亮出来（全部就绪后回到常规提示）
       let warmN = -1;
@@ -4459,7 +4467,7 @@ void main(){
     if (wolf.ready) { wolf.musicKey = ''; wolf.cdKey = ''; wSend('cd', { on: false }); wSend('music', { on: false }); wSend('phase', { n: 2 }); wSend('orbit', { on: true }); }
   }
   function startFree(sec) {
-    mode = 'free'; lateMode = false;
+    mode = 'free'; lateMode = false; frozenAt = null;
     resetTransient();
     playT0 = clamp(sec, GAO_START, TOTAL); playWall = performance.now(); lastNow = performance.now(); time = playT0;
     events.forEach(e => { e.done = e.t < playT0 - 0.001; });
