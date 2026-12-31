@@ -4931,6 +4931,19 @@ html.ny27-cd #ui, html.ny27-cd #toast{opacity:0 !important; pointer-events:none 
   }
 
   /* ============================================================
+     v12 天空烟花桥（跨年剧场）：iframe 里不再自己画烟花（2D canvas 从屏幕最底竖直升起 = 从人身边 biu 上去，还会打在墙上）。
+     收到父页面的 celebrate → 只转发一个「放 n 朵」的请求；真实落点由父页面按「露天时间窗 + 夜空屏幕矩形」决定，
+     由父层 WebGL 光绘引擎在 iframe 之上绘制（HDR 辉光 + 短升空 + 拖尾）。
+     ============================================================ */
+  function fwCast(kind, n, power){
+    post('fw', { kind: kind || 'celebrate', n: Math.max(1, Math.min(6, n || 1)), power: power || 1 });
+    return true;
+  }
+  function fwClick(e){
+    try { post('fwclick', { x: +(e.clientX / (W.innerWidth || 1)).toFixed(3), y: +(e.clientY / (W.innerHeight || 1)).toFixed(3) }); } catch (err2) {}
+  }
+
+  /* ============================================================
      交互音效补全层（v8）
      开源狼堡里 act(..., {sound:"wood|magic|metal|boing|water|click"}) 的开关只写进了 options，
      ri() 音效引擎从没消费它 → 很多互动（柴火、蜡烛、抽屉、机关、铃铛按钮…）原本是静音的。
@@ -5074,8 +5087,8 @@ html.ny27-cd #ui, html.ny27-cd #toast{opacity:0 !important; pointer-events:none 
       var m = D.getElementById('motion');
       if (m) { var on = m.getAttribute('aria-pressed') === 'true'; if (on !== !!d.on) m.click(); }
     }
-    else if (cmd === 'celebrate') { if (skyOK()) celebrate(d.n || 1, d.power || 1); }
-    else if (cmd === 'burst') { if (skyOK()) launch((d.x == null ? .5 : d.x) * vw, (d.y == null ? .3 : d.y) * vh, pick(PAL), .9); }
+    else if (cmd === 'celebrate') { fwCast('celebrate', d.n || 1, d.power || 1); }
+    else if (cmd === 'burst') { fwCast('burst', 1, 0.95); }
     else if (cmd === 'cd') {
       var de = D.documentElement;
       if (de) de.classList.toggle('ny27-cd', !!d.on);
@@ -5099,7 +5112,7 @@ html.ny27-cd #ui, html.ny27-cd #toast{opacity:0 !important; pointer-events:none 
     var t = e.target;
     if (t && t.closest && t.closest('button,a,input,select,textarea,aside,#panel,#toast,#loading')) return;
     post('click', { x: e.clientX, y: e.clientY });
-    if (skyOK() && e.clientY < vh * 0.52) launch(e.clientX, e.clientY, pick(PAL), .78 + Math.random() * .22);
+    fwClick(e);
   }, true);
   D.addEventListener('click', function(e){
     if (!active || !e.isTrusted) return;
@@ -5113,8 +5126,7 @@ html.ny27-cd #ui, html.ny27-cd #toast{opacity:0 !important; pointer-events:none 
     var hidden = l ? (l.hidden || l.style.opacity === '0') : true;
     if (hidden) {
       if (!active) {
-        active = true; ensureCanvas(); hookWolf();
-        if (!raf) raf = W.requestAnimationFrame(tick);
+        active = true; hookWolf();   /* v12：iframe 内不再起 2D 烟花画布与 rAF（烟花交给父层 WebGL 引擎） */
         try { var pl = D.getElementById('player'); if (pl && !pl.paused) pl.pause(); } catch(e){}
         W.addEventListener('resize', resize);
         post('ready', { w: vw, h: vh });

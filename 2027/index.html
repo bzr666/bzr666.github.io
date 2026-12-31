@@ -1827,6 +1827,13 @@ body.perf-low .film-blur{ display:none !important; }
   .wait-pv-row button{ flex:0 1 auto; }
 }
 
+/* ============================================================
+   v12 · 狼堡天空烟花（父层 WebGL 绘制）
+   ============================================================ */
+/* 狼堡 iframe 盖满舞台时，把父层烟花画布提到 iframe 之上（z 4 > 狼堡 3，仍低于场景文字层 5），
+   mix-blend-mode:screen 让烟花与 3D 夜景叠加（只在放烟花的那几秒 #gl 才有内容，平时 hidden 不影响性能） */
+body.wolf-live #gl{ z-index:4; }
+
 </style>
 </head>
 <body>
@@ -1862,7 +1869,7 @@ body.perf-low .film-blur{ display:none !important; }
        v10-A2：加 sandbox（不含 allow-same-origin）→ 浏览器把 iframe 放到独立源/进程，
        狼堡那 18.7MB 单文件初始化约 20s 的重活不再卡死父页面（主时钟、BGM、点按全都不冻结）；postMessage 桥照常工作 -->
   <div id="wolfStage" aria-hidden="true">
-    <iframe id="wolfFrame" data-src="assets_v3/wolf/index_v10.html" title="狼堡奇遇 · 可交互的 3D 狼堡" allow="autoplay; fullscreen" sandbox="allow-scripts allow-pointer-lock" tabindex="-1"></iframe>
+    <iframe id="wolfFrame" data-src="assets_v3/wolf/index_v12.html" title="狼堡奇遇 · 可交互的 3D 狼堡" allow="autoplay; fullscreen" sandbox="allow-scripts allow-pointer-lock" tabindex="-1"></iframe>
   </div>
 
   <!-- ===== 漂浮爱心层 ===== -->
@@ -2316,18 +2323,20 @@ body.perf-low .film-blur{ display:none !important; }
         noiseBurst(t + rand(0.18, 0.62), 0.07, 0.028 * pw, rand(2200, 4200), 0.8, pan + rand(-0.3, 0.3), 'highpass');
       }
     }
-    function whistle(pan = 0) {
+    function whistle(pan = 0, durIn) {
+      // v12：哨音时长跟随升空时长（远景礼花弹升空更久、声音更轻更长）
       if (!ready()) return;
       const t = ac.currentTime + 0.01;
+      const D = clamp(durIn || 0.86, 0.55, 1.6);
       const o = ac.createOscillator(), g = ac.createGain();
       o.type = 'sine';
-      o.frequency.setValueAtTime(rand(360, 480), t);
-      o.frequency.exponentialRampToValueAtTime(rand(1100, 1500), t + 0.85);
+      o.frequency.setValueAtTime(rand(300, 420), t);
+      o.frequency.exponentialRampToValueAtTime(rand(980, 1360), t + D * 0.95);
       g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(0.018, t + 0.1);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      g.gain.exponentialRampToValueAtTime(0.014, t + Math.min(0.14, D * 0.3));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + D);
       o.connect(g); const p = makePan(pan); g.connect(p); p.connect(master);
-      o.start(t); o.stop(t + 0.95);
+      o.start(t); o.stop(t + D + 0.06);
     }
     function tick(urgent = false) {
       if (!ready()) return;
@@ -2787,13 +2796,29 @@ void main(){
       opt = opt || {};
       if (!isFinite(xn) || !isFinite(yTop)) return;
       const x1 = xn * aspect, y1 = 1 - yTop;
-      const x0 = x1 + rand(-0.05, 0.05) * Math.min(1, aspect);
-      const dur = opt.dur || rand(0.66, 0.96);
+      // v12 远景升空：礼花弹不再从屏幕最底（画面里“人站的位置”）竖直 biu 上去。
+      //   · 普通场景：从「远处的地平线 / 天际线」（默认画面 70% 高度，竖屏 73.5%；可用 opt.base 传入）斜弧升空；
+      //     加长升空时长、减小横向散布，观感是「从远处的夜空里升起」而不是「从人身边放」
+      //   · opt.shortRise>0：短升空（狼堡 3D 远景用）——从爆点正下方一点点窜出（像从城堡/树线后面升起），不画横穿画面的长线
+      let y0, dur;
+      const sr = +opt.shortRise || 0;
+      if (sr > 0) {
+        y0 = Math.max(0.02, y1 - sr);
+        dur = opt.dur || clamp(0.40 + sr * 2.6, 0.46, 0.9) * rand(0.92, 1.08);
+      } else {
+        const baseTop = (opt.base != null && isFinite(opt.base)) ? opt.base : (aspect >= 1.05 ? 0.70 : 0.735);
+        y0 = 1 - baseTop;
+        if (y0 > y1 - 0.14) y0 = Math.max(0.02, y1 - 0.14);
+        dur = opt.dur || clamp(0.5 + Math.max(0.08, y1 - y0) * 1.55, 0.62, 1.5) * rand(0.93, 1.08);
+      }
+      const sp = (opt.spread != null ? opt.spread : (sr > 0 ? 0.035 : rand(0.07, 0.19))) * Math.min(1.3, aspect);
+      const x0 = clamp(x1 + (Math.random() < 0.5 ? -1 : 1) * sp * rand(0.3, 1), 0.04, aspect - 0.04);
+      const rise = Math.max(0.05, y1 - y0);
       const g = 0.17;
-      const vy0 = (y1 - (-0.02)) / dur + 0.5 * g * dur;
+      const vy0 = rise / dur + 0.5 * g * dur;
       const vx = (x1 - x0) / dur;
-      rockets.push({ x: x0, y: -0.02, x0, y0: -0.02, vx, vy0, g, t: 0, dur, type, opt, trail: 0 });
-      if (!opt.silent) { try { audio.whistle(clamp(xn * 2 - 1, -1, 1)); } catch (e) {} }
+      rockets.push({ x: x0, y: y0, x0, y0, vx, vy0, g, t: 0, dur, type, opt, trail: 0, far: 1, sr: sr });
+      if (!opt.silent) { try { audio.whistle(clamp(xn * 2 - 1, -1, 1), dur); } catch (e) {} }
     }
 
     /* ---------- 形状烟花（文字 / 角色） ---------- */
@@ -2973,12 +2998,18 @@ void main(){
           burstAt(r.x / aspect, 1 - r.y, r.type, r.opt);
           continue;
         }
-        r.trail += dt * 95 * Q.countMul;
+        // v12 远景升空：细而连续的短尾迹（粒子短命 0.10–0.26s、高发射率 72–80/s），越接近爆点越亮；
+        //   起爆前 14% 不画（刚出树线 / 地平线的弹体不该拖一地白点）
+        r.trail += dt * (r.sr ? 80 : 72) * Q.countMul;
         let guard = 0;
         while (r.trail >= 1 && guard++ < 4 && parts.length < maxParts) {
           r.trail -= 1;
-          addPart(r.x + rand(-0.002, 0.002), r.y - rand(0, 0.006), rand(-0.018, 0.018), -rand(0.03, 0.10),
-            rand(0.18, 0.36), rand(0.0011, 0.0019), PAL_LIN.white[2], 0.82, 1.4, -0.04, { tw: 0.5, fs: 24 });
+          if (r.t < r.dur * 0.14) continue;
+          const q = 1 - (r.t / r.dur);
+          if (r.sr) addPart(r.x + rand(-0.0015, 0.0015), r.y - rand(0, 0.004), rand(-0.008, 0.008), -rand(0.02, 0.06),
+            rand(0.10, 0.22), rand(0.0008, 0.0013), PAL_LIN.white[2], 0.36 + 0.32 * q, 1.4, -0.04, { tw: 0.3, fs: 28 });
+          else addPart(r.x + rand(-0.0015, 0.0015), r.y - rand(0, 0.005), rand(-0.012, 0.012), -rand(0.02, 0.07),
+            rand(0.12, 0.26), rand(0.0009, 0.0015), PAL_LIN.white[2], 0.40 + 0.34 * q, 1.4, -0.04, { tw: 0.32, fs: 26 });
         }
       }
       // 爆炸粒子
@@ -3032,8 +3063,14 @@ void main(){
         upload[o + 3] = r; upload[o + 4] = g; upload[o + 5] = b; upload[o + 6] = inten;
         k++;
       };
-      // 升空弹头
-      for (const r of rockets) put(r.x, r.y, 0.0036, 1.0, 0.93, 0.78, 2.1);
+      // 升空弹头（v12：远景弹头更小更收，刚出地平线/树线时渐显）
+      for (const r of rockets) {
+        if (r.far) {
+          const kk = clamp((r.t / r.dur - 0.05) / 0.2, 0.15, 1);
+          if (r.sr) put(r.x, r.y, 0.0019, 1.0, 0.93, 0.80, 1.25 * kk);
+          else put(r.x, r.y, 0.0025, 1.0, 0.92, 0.76, 1.45 * kk);
+        } else put(r.x, r.y, 0.0036, 1.0, 0.93, 0.78, 2.1);
+      }
       // 普通粒子
       for (let i = 0; i < parts.length; i++) {
         const p = parts[i];
@@ -3209,6 +3246,7 @@ void main(){
     api.launchShape = launchShape;
     api.shapeCount = () => shapes.length;
     api.busy = () => parts.length;
+    api.live = () => (parts.length + shapes.length + rockets.length) > 0;   // v12：狼堡段主循环据此恢复逐帧渲染
     api.setQuality = (q) => {
       q = q || {};
       if (q.histScale != null) Q.histScale = clamp(+q.histScale, 0.4, 1);
@@ -3308,14 +3346,24 @@ void main(){
   onAt(160.8, () => { shell(0.5, 0.22, 'chrysanthemum', { palette: 'gold', R: 1.02 }); });
   onAt(163.8, () => { shell(0.3, 0.24, 'double', { palette: 'gold', palette2: 'champagne', R: 0.95 }); shell(0.7, 0.24, 'ring', { palette: 'cyan', R: 0.9 }); });
 
-  /* ---- Act 5 · 狼堡夜游 + 钟楼倒数 166.8–300（烟花在狼堡 iframe 内 / 轻量夜景走父层 FX） ---- */
-  const WOLF_CELEBS = [
-    [172.5, 2, 0.78], [180.8, 2, 0.78], [189.3, 2, 0.8], [197.8, 2, 0.8],
-    [206.3, 2, 0.8], [214.8, 2, 0.82], [223.3, 2, 0.85], [231.8, 2, 0.88],
-    [240.2, 3, 1.0], [250.0, 2, 1.0], [260.0, 2, 1.0], [270.0, 3, 1.0], [280.0, 3, 1.0],
-    [288.0, 4, 1.05], [292.0, 3, 1.05], [295.0, 3, 1.1], [297.4, 4, 1.15], [298.5, 4, 1.2], [299.3, 5, 1.25]
+  /* ---- Act 5 · 狼堡夜游 + 钟楼倒数 166.8–300 ---- */
+  // v12：狼堡烟花只在「露天视角 + 实演量出来的夜空屏幕矩形」里放（父层 WebGL 光绘引擎画在 iframe 之上）：
+  //   · 179.8–184.0 狼堡大门：城堡上空整条夜空带（这段视野固定看城堡，上方就是星空，最干净）
+  //   · 林口（171.5–179.6 魔鬼森林）两边是巨树、中间是城堡塔楼，几乎看不到天空 → 不放；
+  //     大厅 / 卧室 / 衣柜 / 厨房 / 楼梯全是室内 → 一律静默（不再出现打在墙、座椅上的假烟花）；
+  //   · 280–296 钟楼倒数段镜头回到林口 / 城堡外景：天空只剩两棵巨树树冠间的窄缝 → 不放（避免盖树 / 打树冠），
+  //     这一段靠大号倒数数字 + 297–299 逐秒闪屏撑住节奏；297 后 3-2-1 在城堡正门全景，299.9 起交给零点实拍大烟花。
+  const WOLF_SKY_BOXES = [
+    { t0: 179.8, t1: 184.0, boxes: [[0.07, 0.03, 0.93, 0.15]] }
   ];
+  function wolfSkyBoxes(t) {
+    for (let i = 0; i < WOLF_SKY_BOXES.length; i++) { const w = WOLF_SKY_BOXES[i]; if (t >= w.t0 && t <= w.t1) return w.boxes; }
+    return null;
+  }
+  const WOLF_CELEBS = [[179.9, 2, 0.92], [181.4, 2, 0.95], [182.7, 1, 0.90]];
   WOLF_CELEBS.forEach(c => { onAt(c[0], () => { wolfCelebrate(c[1], c[2]); }); });
+  // 186.8s：镜头开始推近大门（从“城堡 + 星空全景”切到门洞特写）时把残余烟火清掉，避免长拖尾落在门墙上
+  onAt(186.8, () => { try { FX.clear(); } catch (e) {} });
   // v10：删掉 291–296 每秒一次的手动 tick（updateUI 里 rem<=12 的 urgent tick 已按秒覆盖 291–299，之前叠成双响）
   onAt(297.0, () => { flashScreen(0.2); vibrate(18); });
   onAt(298.0, () => { flashScreen(0.22); vibrate(18); });
@@ -3770,9 +3818,47 @@ void main(){
     if (time >= T.WOLF0 && time < T.MID0) {
       const k = Math.min(3, Math.max(1, n || 1));
       for (let i = 0; i < k; i++) {
-        FX.burst(rand(0.14, 0.86), rand(0.12, 0.34), pick(['peony', 'chrysanthemum', 'heart']), { palette: pick(['gold', 'rose', 'cyan', 'pink', 'champagne', 'red']), R: 0.92 * (power || 1) });
+        FX.burst(rand(0.14, 0.86), rand(0.05, 0.15), pick(['peony', 'chrysanthemum', 'heart']), { palette: pick(['gold', 'rose', 'cyan', 'pink', 'champagne', 'red']), R: 0.82 * (power || 1) });
       }
     }
+  }
+  /* v12 狼堡天空烟花：落点由父层按「露天时间窗 + 夜空屏幕矩形」决定 → 父层 WebGL 引擎来画
+     （HDR 辉光 + 短升空 + 拖尾，不再是 iframe 里 2D canvas 从屏幕底竖直 biu 上去的“蒲公英”） */
+  let wolfFwHoldUntil = 0;
+  const WOLF_FW_PALS = ['gold', 'champagne', 'rose', 'pink', 'cyan', 'violet', 'peach', 'red', 'ice'];
+  function wolfFwOne(x, y, power) {
+    try {
+      const type = pick(['peony', 'peony', 'ring', 'double', 'heart', 'crackle', 'mini']);   // 只用短寿命、紧凑的花型；不用 willow / chrysanthemum / palm（长垂丝会垂到城堡上、拖进室内）
+      const opt = { palette: pick(WOLF_FW_PALS), R: (0.55 + Math.random() * 0.2) * (power || 1), shortRise: rand(0.05, 0.085) };
+      if (type === 'double') opt.palette2 = pick(['gold', 'cyan', 'ice', 'rose', 'violet']);
+      if (type === 'heart') opt.palette = pick(['pink', 'rose']);
+      FX.shell(x, y, type, opt);
+    } catch (e) {}
+  }
+  function wolfFwCast(d) {
+    const boxes = wolfSkyBoxes(time); if (!boxes) return;   // 只在露天窗口里放（室内 / 楼梯 / 大厅倒数段静默）
+    const n = Math.min(5, Math.max(1, (d && d.n) || 1));
+    const power = clamp((d && d.power) || 1, 0.6, 1.25);
+    for (let i = 0; i < n; i++) {
+      const b = boxes[i % boxes.length];
+      const x = rand(b[0], b[2]), y = rand(b[1], b[3]);
+      if (i === 0) wolfFwOne(x, y, power); else setTimeout(() => wolfFwOne(x, y, power), i * 240 + Math.random() * 80);
+    }
+    wolfFwHoldUntil = performance.now() + 4400 + n * 240;
+  }
+  function wolfFwClick(d) {
+    if (time < 0) {                                        // 候场厅（自由参观）：点画面上半天就放一朵
+      if (!(d.y < 0.42)) return;
+      wolfFwOne(clamp(d.x, 0.04, 0.96), clamp(d.y, 0.04, 0.40), 1.0);
+      wolfFwHoldUntil = performance.now() + 4200;
+      return;
+    }
+    const boxes = wolfSkyBoxes(time); if (!boxes) return;   // 正片只在露天窗口的夜空矩形里响应点击
+    let ok = false;
+    for (let i = 0; i < boxes.length; i++) { const b = boxes[i]; if (d.x >= b[0] - 0.02 && d.x <= b[2] + 0.02 && d.y >= b[1] - 0.012 && d.y <= b[3] + 0.025) { ok = true; break; } }
+    if (!ok) return;
+    wolfFwOne(clamp(d.x, 0.04, 0.96), clamp(d.y, 0.04, 0.40), 1.0);
+    wolfFwHoldUntil = performance.now() + 4200;
   }
   function setSndChips() {
     const on = audio.isEnabled();
@@ -3811,6 +3897,11 @@ void main(){
       wolf.zone = d.zone;
       const el = $('#wtHint');
       if (el) el.textContent = d.sky ? '点发光点互动 · 抬头点天空放一朵烟花 ✦ ｜ 拖动可环看四周' : '点发光点互动 · 拖动可环看四周 ✦ ｜ 想放烟花，走到露台或大门外抬头点天空';
+    } else if (d.type === 'fw') {
+      // v12：iframe 相机投影出的天空落点 → 父层 WebGL 烟花
+      wolfFwCast(d);
+    } else if (d.type === 'fwclick') {
+      wolfFwClick(d);
     }
   });
   let wolfLoadStarted = false, wolfLoadAt = 0, wolfFetchStage = 0;
@@ -4562,7 +4653,7 @@ void main(){
     else if (k === 'r') restart();
     else if (k === 'escape') closeWish();
     else if (k === ' ' || k === 'spacebar') {
-      if (document.body.classList.contains('wolf-live')) { e.preventDefault(); if (wolf.ready && !wolf.lite && !wolf.fallback) wSend('burst', { x: rand(0.18, 0.82), y: rand(0.16, 0.38) }); else wolfCelebrate(1, 1); }
+      if (document.body.classList.contains('wolf-live')) { e.preventDefault(); if (wolf.ready && !wolf.lite && !wolf.fallback) { if (time < 0 || wolfSkyBoxes(time)) wSend('burst', {}); } else wolfCelebrate(1, 1); }
     }
   });
   let resizeT = 0;
@@ -4595,9 +4686,15 @@ void main(){
       updateUI(time); FX.render(0.0001);
       return;
     }
+    let wolfFast = false;
     if (wolfCovering()) {
-      if (nowMs - lastWolfTick < 125) { lastNow = nowMs; return; }
-      lastWolfTick = nowMs; lastNow = nowMs - 125;   // 让下面算出的 dt 恒为 ~0.125s，不触发 gap
+      // v12：狼堡段平时仍降到 8Hz 把主线程让给 iframe；但只要父层烟花在燃放（FX.live）就恢复逐帧，
+      // 否则 8Hz 的 dt=0.125s 会把烟花动画拖成“卡顿幻灯片”
+      wolfFast = (typeof FX.live === 'function' && FX.live()) || performance.now() < wolfFwHoldUntil;
+      if (!wolfFast) {
+        if (nowMs - lastWolfTick < 125) { lastNow = nowMs; return; }
+        lastWolfTick = nowMs; lastNow = nowMs - 125;   // 让下面算出的 dt 恒为 ~0.125s，不触发 gap
+      }
     }
     const rawDt = (nowMs - lastNow) / 1000;
     let dt = rawDt; lastNow = nowMs;
@@ -4624,7 +4721,7 @@ void main(){
       if (screenFlash < 0.004) screenFlash = 0;
       flashEl.style.opacity = screenFlash.toFixed(3);
     }
-    if (!wolfCovering()) FX.render(gap ? 0.016 : dt);
+    if (!wolfCovering() || wolfFast) FX.render(gap ? 0.016 : dt);
   }
 
   /* ============================================================
