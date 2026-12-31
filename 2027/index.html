@@ -3657,7 +3657,8 @@ void main(){
     let rel = el.getAttribute('src') || '';
     if (LIGHT_MEDIA && LIGHT_SRC[key]) rel = LIGHT_SRC[key];
     el._srcs = mediaChain(rel); el._si = 0;
-    try { el.preload = 'auto'; el.src = el._srcs[0]; el.load(); } catch (e) {}
+    // v10-C8补：先换 src 再开 preload —— 反过来会先按原片 attr 发一次 4K 原片请求（线上白下几百 KB~MB 再 abort）
+    try { el.src = el._srcs[0]; el.preload = 'auto'; el.load(); } catch (e) {}
   }
   function vidKick(key, urgent, now) {
     if (vidStarted[key] || !VIDS[key]) return;
