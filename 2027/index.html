@@ -65,10 +65,6 @@ button{ font-family:inherit; }
     radial-gradient(125% 92% at 50% 36%, rgba(4,6,20,0) 38%, rgba(4,6,20,.42) 100%),
     linear-gradient(to bottom, rgba(4,6,20,.30) 0%, rgba(4,6,20,0) 20%, rgba(4,6,20,0) 66%, rgba(4,6,20,.34) 100%);
 }
-#fx{
-  position:absolute; inset:0; width:100%; height:100%;
-  pointer-events:none; mix-blend-mode:screen;
-}
 #flash{
   position:absolute; inset:0; z-index:40; pointer-events:none; opacity:0;
   background: radial-gradient(circle at 50% 42%, rgba(255,250,232,.98) 0%, rgba(255,235,190,.72) 38%, rgba(255,220,165,.18) 72%, rgba(255,220,165,0) 100%);
@@ -362,11 +358,6 @@ body.in-final #clockPill, body.in-post #clockPill{ opacity:0; transform:translat
 /* ============================================================
    Act 6 · 最后 60 秒
    ============================================================ */
-#scene-final{ display:flex; align-items:center; justify-content:center; }
-#scene-final::before{
-  content:""; position:absolute; inset:0; pointer-events:none;
-  background: radial-gradient(ellipse 42% 46% at 50% 47%, rgba(5,8,24,.5) 0%, rgba(5,8,24,.3) 46%, rgba(5,8,24,0) 74%);
-}
 .cd-wrap{
   position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
   transform: translateY(-1.5vh);
@@ -437,8 +428,6 @@ body.in-final #clockPill, body.in-post #clockPill{ opacity:0; transform:translat
   opacity:0; visibility:hidden; transition: opacity .2s ease, visibility 0s linear .2s;
 }
 #finalWrap.show{ opacity:1; visibility:visible; transition: opacity .18s ease, visibility 0s; }
-#scene-final .cd-cap{ transition: opacity .25s ease, transform .35s var(--ease); }
-#scene-final.last3 .cd-cap{ opacity:0; transform: translateY(14px); }
 .final-num-box{ position:relative; display:flex; align-items:center; justify-content:center; }
 #finalNum{
   position:relative; z-index:1; font-family:var(--num); font-weight:900; line-height:.9;
@@ -692,7 +681,6 @@ body.in-final #clockPill, body.in-post #clockPill{ opacity:0; transform:translat
   .cd-ring{ width:min(64vmin, 62vw); }
   #cdNum{ font-size:31vw; }
   .cd-cap{ margin-top:2.4vmin; }
-  #scene-final::before{ background: radial-gradient(ellipse 68% 27% at 50% 45%, rgba(5,8,24,.48) 0%, rgba(5,8,24,.28) 48%, rgba(5,8,24,0) 76%); }
 
   #finalNum{ font-size:46vw; }
   .final-shock{ width:62vw; margin:-31vw 0 0 -31vw; }
@@ -955,7 +943,7 @@ body.sky-dim .plate.show{ opacity:calc(var(--op, .55) * .4); }
 @keyframes goldSweep{ 0%{ background-position:0% 50%; } 100%{ background-position:100% 50%; } }
 
 /* 场景内可点击元素（.scene 默认 pointer-events:none） */
-#hugBtn, #whoHeart{ pointer-events:auto; }
+#whoHeart{ pointer-events:auto; }
 #whoHeart{ transition:transform .25s var(--ease); }
 #whoHeart:active{ transform:scale(1.2); }
 
@@ -1290,8 +1278,6 @@ body.wolf-live #hud > *{ pointer-events:none; }
 .wait-snd{ margin-top:2px; }
 
 /* ---------- HUD 追加 ---------- */
-.jump-btn{ display:none; }
-body.late .jump-btn{ display:inline-flex; animation:soundPulse 2.6s ease-in-out infinite; }
 #hud{ transition:opacity .6s ease, transform .6s ease; }
 
 /* ---------- 接入提示 ---------- */
@@ -1702,7 +1688,6 @@ body.late .jump-btn{ display:inline-flex; animation:soundPulse 2.6s ease-in-out 
 
   /* 接入提示 / HUD 补充 */
   #joinToast{ top:13vh; font-size:11px; padding:8px 16px; letter-spacing:.05em; max-width:92vw; white-space:normal; }
-  .jump-btn{ font-size:10.5px; padding:7px 10px; letter-spacing:.04em; }
 }
 
 /* 手机横屏（矮屏） */
@@ -1882,12 +1867,11 @@ body.wolf-live #gl{ z-index:4; }
   <header id="hud">
     <div class="brand"><i>✦</i> 2027 · 星河跨年剧场</div>
     <div id="clockPill">
-      <span class="clock-label" id="clockLabel">距 2027 还有</span>
+      <span class="clock-label">距 2027 还有</span>
       <span id="clockDigits">05:00</span>
       <span class="clock-bar"><b id="clockBarFill"></b></span>
     </div>
     <div class="hud-right">
-      <button class="sound-btn jump-btn" id="liveJumpBtn" type="button" aria-label="跳到当前进度">⏩ 跳到当前</button>
       <button class="sound-btn wish-btn" id="wishBtn" type="button" aria-label="许个愿">
         <span style="font-size:14px; line-height:1;">✦</span><span id="wishTxt">许个愿</span>
       </button>
@@ -1974,7 +1958,7 @@ body.wolf-live #gl{ z-index:4; }
           <div class="tv-body">
             <div class="tv-screen">
               <video id="vXiaoxin" muted playsinline preload="none" poster="assets_v2/posters/xiaoxin.jpg" src="assets_v2/video/xiaoxin_reel.mp4"></video>
-              <div class="tv-static" id="tvStatic"></div>
+              <div class="tv-static"></div>
               <div class="tv-glare"></div>
               <div class="tv-rec"><i></i> REC · 原声</div>
             </div>
@@ -1993,19 +1977,19 @@ body.wolf-live #gl{ z-index:4; }
     <section class="scene" id="scene-yang">
       <div class="xys-cine">
         <video id="vXys" muted playsinline preload="none" poster="assets_v3/posters/xiyangyang_street.jpg" src="assets_v3/video/xiyangyang_reel.mp4"></video>
-        <div class="xys-veil" id="xysVeil"></div>
-        <div class="xys-title" id="xysTitle">
+        <div class="xys-veil"></div>
+        <div class="xys-title">
           <div class="kicker">动画贺岁 · 第 一 幕</div>
           <h2>喜羊羊与灰太狼 · 羊村贺岁</h2>
           <div class="xys-sub">2027 丁未羊年 · 3D 贺岁短片 · 原声放送</div>
         </div>
-        <div class="xys-end" id="xysEnd">
+        <div class="xys-end">
           <div class="xys-end-big">羊年大吉 · 喜气洋洋</div>
           <div class="xys-end-sub">—— 羊村全体小伙伴 贺</div>
         </div>
         <div class="xys-bar">
           <span class="xys-tag"><i>●</i> 羊村贺岁 · 2027</span>
-          <span class="xys-snd" id="xysSndTip">原声放送</span>
+          <span class="xys-snd">原声放送</span>
         </div>
         <div class="xys-por-cap" aria-hidden="true">丁未羊年 · 3D 贺岁短片 · 羊村全体小伙伴 贺</div>
       </div>
@@ -2017,9 +2001,9 @@ body.wolf-live #gl{ z-index:4; }
         <div class="kicker anim" style="--delay:.25s; --ty:14px">跨年大问答</div>
         <h2 class="who-q anim" style="--delay:.55s">2027，谁和谁一起跨年？</h2>
         <div class="who-names">
-          <span class="who-name who-a anim" style="--delay:1.9s; --tx:-72px; --ty:0px; --ts:.92">卞子睿</span>
+          <span class="who-name anim" style="--delay:1.9s; --tx:-72px; --ty:0px; --ts:.92">卞子睿</span>
           <span class="who-heart anim" id="whoHeart" style="--delay:2.5s; --ty:0px; --ts:.4"><i>❤</i></span>
-          <span class="who-name who-b anim" style="--delay:2.15s; --tx:72px; --ty:0px; --ts:.92">陈盈盈</span>
+          <span class="who-name anim" style="--delay:2.15s; --tx:72px; --ty:0px; --ts:.92">陈盈盈</span>
         </div>
         <p class="who-answer anim" style="--delay:3.25s">答案：<em>一起跨年的人，一直是你。</em></p>
         <p class="who-line anim" style="--delay:4.15s">2026 的最后一刻，和 2027 的第一秒，都想和你一起。</p>
@@ -2044,14 +2028,14 @@ body.wolf-live #gl{ z-index:4; }
     <!-- ===== Act 5 · 狼堡夜游 + 钟楼倒数 164–300（叠在 #wolfStage 之上） ===== -->
     <section class="scene" id="scene-wolf">
       <!-- 5A 星幕接入（164–171.5） -->
-      <div id="wolfBridge" class="wolf-bridge">
+      <div class="wolf-bridge">
         <div class="wb-kicker">第 五 幕 · 星幕接入</div>
         <h2 class="wb-title">穿过魔鬼森林，<br>去狼堡跨年</h2>
-        <p class="wb-sub" id="wbSub">正在穿过魔鬼森林…</p>
+        <p class="wb-sub">正在穿过魔鬼森林…</p>
       </div>
 
       <!-- 5B 狼堡夜游（171.5–240） -->
-      <div id="wolfTravel" class="wt-ui">
+      <div class="wt-ui">
         <div class="wt-bar">
           <span class="wt-act">第 5 幕 · 狼堡夜游</span>
           <span class="wt-dot">·</span>
@@ -2070,7 +2054,7 @@ body.wolf-live #gl{ z-index:4; }
 
       <!-- 5C 狼堡钟楼 · 最后 60 秒（240–300） -->
       <div class="cd-wrap" id="cdWrap">
-        <div class="cd-kicker" id="cdKicker">狼堡钟楼 · 2027 正在靠近</div>
+        <div class="cd-kicker">狼堡钟楼 · 2027 正在靠近</div>
         <div class="cd-ring" id="cdRing">
           <svg viewBox="0 0 200 200" aria-hidden="true">
             <defs>
@@ -2713,7 +2697,6 @@ void main(){
       const cm = Q.countMul;
       if (!opt.silent) { try { audio.boom(clamp(0.5 + R * 0.55, 0.4, 1.5), clamp(xnUse * 2 - 1, -1, 1)); } catch (e) {} }
       coreFlash(x, y, R, pal[0], 1.1);
-      const nBase = Math.round(120 * cm);
       switch (type) {
         case 'chrysanthemum': {
           const n = Math.round(172 * cm);
@@ -3436,7 +3419,6 @@ void main(){
   const flashEl = $('#flash');
   const clockDigits = $('#clockDigits');
   const clockBarFill = $('#clockBarFill');
-  const clockLabel = $('#clockLabel');
   const cdWrap = $('#cdWrap');
   const cdRing = $('#cdRing');
   const cdNum = $('#cdNum');
@@ -3476,7 +3458,6 @@ void main(){
   const wolfStageEl = $('#wolfStage');
   const wolfBgEl = $('#wolfBg');
   const wolfFrameEl = $('#wolfFrame');
-  const liveJumpBtn = $('#liveJumpBtn');
   const joinToastEl = $('#joinToast');
   const CIRC = 2 * Math.PI * 88;
   ringProg.style.strokeDasharray = CIRC.toFixed(2);
@@ -3501,7 +3482,6 @@ void main(){
      ============================================================ */
   const liveAllowed = !params.has('t') && !params.has('preview');
   let mode = liveAllowed ? 'live' : 'free';
-  let lateMode = false;
   let realT = 0;
   let joinState = '';
   let playT0 = 0;
@@ -3511,7 +3491,7 @@ void main(){
   let frozenAt = null;
   let activeSceneId = '';
   let curRem = -3;
-  let lastClockStr = '', lastClockLabel = '', lastWaitStr = '', lastWtStr = '', lastTvCapKey = '', lastWtLoc = '', lastWaitMode = '';
+  let lastClockStr = '', lastWaitStr = '', lastWtStr = '', lastTvCapKey = '', lastWtLoc = '', lastWaitMode = '';
   const waitSubEl = $('#waitSub');
   const waitHintEl = $('#waitHint');
   const waitStayBtnEl = $('#waitStayBtn');
@@ -3530,7 +3510,6 @@ void main(){
   let wishFwBoostUntil = 0;
   let shinSeekAt = -1e9, filmSeekAt = -1e9, xysSeekAt = -1e9;
   let userTapped = false, lastDt = 0.016;
-  let jumpShown = false;
   let bufShown = false;
   let perfAcc = 0, perfN = 0, perfLow = false;
   const DEFAULT_WISH = '愿所念皆如愿，所行皆坦途';
@@ -3546,13 +3525,12 @@ void main(){
       realT = rt;
       playWall = performance.now();
       if (rt >= PRE) {
-        // v12.2 零点后复看档（本地 / 线上一致）：真零点已过（0:00 之后）时，不直接进“迟到回放”，而是停在候场厅
-        // 「开演前一刻」定格，等用户点「立即开演」再由 startFree(0) 从 0s（5 分钟倒计时）起播
-        mode = 'free'; lateMode = false; joinState = ''; playT0 = -0.05; frozenAt = playT0;
+        // v12.2 零点后复看档（本地 / 线上一致）：真零点已过（0:00 之后）时，停在候场厅「开演前一刻」定格，
+        // 等用户点「立即开演」再由 startFree(0) 从 0s（5 分钟倒计时）起播
+        mode = 'free'; joinState = ''; playT0 = -0.05; frozenAt = playT0;
       }
       else if (rt < 0) { playT0 = rt; joinState = 'wait'; }
-      else if (rt < PRE) { playT0 = rt; joinState = 'join'; }
-      else { lateMode = true; playT0 = PRE; joinState = 'late'; }
+      else { playT0 = rt; joinState = 'join'; }
     }
     time = playT0;
   }
@@ -4074,12 +4052,7 @@ void main(){
       const str = holdPre ? fmtMS(PRE) : fmtMS(rem);
       if (str !== lastClockStr) { lastClockStr = str; clockDigits.textContent = str; }
       clockBarFill.style.transform = 'scaleX(' + clamp(t / PRE, 0, 1).toFixed(4) + ')';
-      const lab = (mode === 'live' && lateMode) ? '回放 · 距 2027 还有' : '距 2027 还有';
-      if (lab !== lastClockLabel) { lastClockLabel = lab; if (clockLabel) clockLabel.textContent = lab; }
     }
-    // 迟到回放：显示「跳到当前进度」
-    const showLate = (mode === 'live') && lateMode && realT < TOTAL - 6;
-    if (showLate !== jumpShown) { jumpShown = showLate; document.body.classList.toggle('late', showLate); }
 
     const inFinal = t >= T.CD0 && t < T.MID0;
     document.body.classList.toggle('in-final', inFinal);
@@ -4428,11 +4401,10 @@ void main(){
     FX.clear();
     screenFlash = 0; if (flashEl) flashEl.style.opacity = '0';
     autoAcc = 0; heartAcc = 0;
-    curRem = -3; mqIdx = -2; replayShown = false; lastClockStr = ''; lastClockLabel = ''; lastWaitStr = ''; lastWtStr = ''; lastTvCapKey = ''; lastWtLoc = ''; lastWaitHintKey = ''; lastGaoSub = null; lastStayVis = null;
+    curRem = -3; mqIdx = -2; replayShown = false; lastClockStr = ''; lastWaitStr = ''; lastWtStr = ''; lastTvCapKey = ''; lastWtLoc = ''; lastWaitHintKey = ''; lastGaoSub = null; lastStayVis = null;
     activeSceneId = '';
     $$('.scene').forEach(s => s.classList.remove('active', 'playing', 'ended', 'bridge-on', 'travel-on', 'cd-on'));
-    document.body.classList.remove('in-final', 'in-post', 'sky-dim', 'film-mode', 'plate-hero', 'wish-fw', 'late', 'wolf-live');
-    jumpShown = false;
+    document.body.classList.remove('in-final', 'in-post', 'sky-dim', 'film-mode', 'plate-hero', 'wish-fw', 'wolf-live');
     lwKey = null; wishFwBoostUntil = 0;
     cdWrap.classList.remove('hide', 'dramatic');
     cdRing.classList.remove('flash');
@@ -4467,7 +4439,7 @@ void main(){
     if (wolf.ready) { wolf.musicKey = ''; wolf.cdKey = ''; wSend('cd', { on: false }); wSend('music', { on: false }); wSend('phase', { n: 2 }); wSend('orbit', { on: true }); }
   }
   function startFree(sec) {
-    mode = 'free'; lateMode = false; frozenAt = null;
+    mode = 'free'; frozenAt = null;
     resetTransient();
     playT0 = clamp(sec, GAO_START, TOTAL); playWall = performance.now(); lastNow = performance.now(); time = playT0;
     events.forEach(e => { e.done = e.t < playT0 - 0.001; });
@@ -4480,19 +4452,10 @@ void main(){
     window.__time = () => time;
     window.__freeze = function () { frozenAt = time; return time; };
     window.__unfreeze = function () { if (frozenAt != null) { playWall = performance.now() - (frozenAt - playT0) * 1000; lastNow = performance.now(); frozenAt = null; } };
-    window.__state = () => ({ time, mode, lateMode, realT, sid: activeSceneId, wolf: { lite: wolf.lite, ready: wolf.ready, fallback: wolf.fallback, curLoc: wolf.curLoc, musicKey: wolf.musicKey }, audio: audio.isEnabled(), bgm: (() => { const el = document.getElementById('bgm'); return el ? { paused: el.paused, t: +el.currentTime.toFixed(2), vol: el.volume } : null; })() });
+    window.__state = () => ({ time, mode, realT, sid: activeSceneId, wolf: { lite: wolf.lite, ready: wolf.ready, fallback: wolf.fallback, curLoc: wolf.curLoc, musicKey: wolf.musicKey }, audio: audio.isEnabled(), bgm: (() => { const el = document.getElementById('bgm'); return el ? { paused: el.paused, t: +el.currentTime.toFixed(2), vol: el.volume } : null; })() });
     window.__wolf = { send: wSend, state: () => wolf };
   }
   if (replayBtn) replayBtn.addEventListener('click', e => { e.stopPropagation(); restart(); });
-  if (liveJumpBtn) liveJumpBtn.addEventListener('click', e => {
-    e.stopPropagation();
-    const rt = clamp((Date.now() - ZERO_MS) / 1000 + PRE, 0, TOTAL - 1);
-    resetTransient();
-    mode = 'live'; lateMode = false;
-    playT0 = rt; playWall = performance.now(); lastNow = performance.now(); time = rt;
-    events.forEach(ev => { ev.done = ev.t < rt - 0.001; });
-    joinToast('⏩ 已跳到当前进度', 2200);
-  });
 
   /* ============================================================
      交互：点击放烟花 / 许愿 / 音效开关 / 电影全屏 / 键盘
@@ -4752,7 +4715,6 @@ void main(){
     }
   }
   if (joinState === 'join') setTimeout(() => joinToast('已接入直播 ✦ 距 2027 还有 ' + fmtMS(PRE - time), 4600), 900);
-  else if (joinState === 'late') setTimeout(() => joinToast('★ 零点已过 · 正在为你重播零点庆典（可点右上角跳到当前）', 5600), 900);
   requestAnimationFrame(frame);
 })();
 </script>
